@@ -1,13 +1,13 @@
-const { createServer } = require('node:http');
+const http = require('http');
 
-const hostname = '127.0.0.1';
-const port = 3000;
-
-const server = createServer((req, res) => {
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/plain');
-  res.end('Hello World!');
+const server = http.createServer((req, res) => {
+  console.log(req.url, req.method);
+  res.setHeader('Content-Type', 'text/html');
+  res.write('<head><link rel="stlyesheet" href="#"></link>></head>');
+  res.write('<p>hello, Ninjas.</p>');
+  res.end('<h1>hello world. Gad!</h1>');
 });
-server.listen(port, hostname, () => {
-  console.log(`Server running at https://${hostname}:${port}`);
+
+server.listen(3000, 'localhost', () => {
+  console.log('listening to port 3000 ....');
 });
