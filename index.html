@@ -1,0 +1,4674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Full-Stack Backend Mastery</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --bg: #0a0e17;
+        --bg-secondary: #111827;
+        --card: #151d2e;
+        --card-hover: #1a2540;
+        --border: #1e2a42;
+        --fg: #e8edf5;
+        --fg-muted: #6b7a94;
+        --accent: #00e5a0;
+        --accent-dim: rgba(0, 229, 160, 0.12);
+        --accent-glow: rgba(0, 229, 160, 0.3);
+        --danger: #ff4d6a;
+        --warning: #ffb347;
+        --info: #4dabf7;
+        --purple: #b197fc;
+        --code-bg: #0d1117;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Space Grotesk', sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* Background atmosphere */
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(0, 229, 160, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 229, 160, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+      .bg-glow-1 {
+        position: fixed;
+        top: -200px;
+        right: -200px;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 229, 160, 0.08),
+          transparent 70%
+        );
+        z-index: 0;
+        pointer-events: none;
+      }
+      .bg-glow-2 {
+        position: fixed;
+        bottom: -300px;
+        left: -200px;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(
+          circle,
+          rgba(77, 171, 247, 0.06),
+          transparent 70%
+        );
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--fg-muted);
+      }
+
+      /* Code blocks */
+      .code-block {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .code-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        background: rgba(30, 42, 66, 0.5);
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--fg-muted);
+      }
+      .code-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .code-content {
+        padding: 16px 20px;
+        overflow-x: auto;
+        white-space: pre;
+        tab-size: 2;
+      }
+
+      /* Syntax colors */
+      .syn-kw {
+        color: #ff7b72;
+      }
+      .syn-str {
+        color: #a5d6ff;
+      }
+      .syn-fn {
+        color: #d2a8ff;
+      }
+      .syn-cm {
+        color: #484f58;
+        font-style: italic;
+      }
+      .syn-num {
+        color: #79c0ff;
+      }
+      .syn-op {
+        color: #ff7b72;
+      }
+      .syn-obj {
+        color: #ffa657;
+      }
+      .syn-prop {
+        color: #7ee787;
+      }
+      .syn-const {
+        color: #79c0ff;
+      }
+      .syn-req {
+        color: #ffa657;
+      }
+      .syn-res {
+        color: #7ee787;
+      }
+      .syn-mw {
+        color: #d2a8ff;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        background: var(--bg-secondary);
+        border-right: 1px solid var(--border);
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+      }
+      .sidebar-logo {
+        padding: 24px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+      }
+      .nav-group-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--fg-muted);
+        text-transform: uppercase;
+        padding: 16px 12px 8px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--fg-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        position: relative;
+      }
+      .nav-item:hover {
+        background: var(--accent-dim);
+        color: var(--fg);
+      }
+      .nav-item.active {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 20px;
+        background: var(--accent);
+        border-radius: 0 3px 3px 0;
+      }
+      .nav-item .badge {
+        margin-left: auto;
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-weight: 700;
+      }
+      .badge-done {
+        background: rgba(0, 229, 160, 0.15);
+        color: var(--accent);
+      }
+      .badge-current {
+        background: rgba(77, 171, 247, 0.15);
+        color: var(--info);
+      }
+      .badge-locked {
+        background: rgba(107, 122, 148, 0.15);
+        color: var(--fg-muted);
+      }
+
+      /* Main content */
+      .main-content {
+        margin-left: 280px;
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+      }
+
+      /* Level header */
+      .level-header {
+        padding: 48px 48px 32px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(10, 14, 23, 0.85);
+        backdrop-filter: blur(20px);
+      }
+      .level-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+      }
+
+      /* Sections */
+      .section {
+        padding: 40px 48px;
+      }
+      .section + .section {
+        border-top: 1px solid var(--border);
+      }
+
+      /* Concept cards */
+      .concept-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        transition: all 0.3s;
+      }
+      .concept-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 0 30px rgba(0, 229, 160, 0.06);
+        transform: translateY(-2px);
+      }
+
+      /* API Playground */
+      .api-method {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .method-get {
+        background: rgba(0, 229, 160, 0.15);
+        color: var(--accent);
+      }
+      .method-post {
+        background: rgba(77, 171, 247, 0.15);
+        color: var(--info);
+      }
+      .method-put {
+        background: rgba(255, 179, 71, 0.15);
+        color: var(--warning);
+      }
+      .method-delete {
+        background: rgba(255, 77, 106, 0.15);
+        color: var(--danger);
+      }
+
+      .api-url {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        color: var(--fg);
+      }
+      .api-endpoint {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .api-endpoint:hover {
+        border-color: var(--accent);
+        background: var(--card-hover);
+      }
+      .api-endpoint.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 20px rgba(0, 229, 160, 0.08);
+      }
+
+      /* Playground area */
+      .playground {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .playground-tab {
+        padding: 10px 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+      }
+      .playground-tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .playground-tab:hover {
+        color: var(--fg);
+      }
+
+      .req-res-block {
+        padding: 16px 20px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      /* Buttons */
+      .btn-send {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--accent);
+        color: var(--bg);
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-send:hover {
+        box-shadow: 0 0 20px var(--accent-glow);
+        transform: translateY(-1px);
+      }
+
+      /* Chat demo */
+      .chat-container {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        height: 420px;
+        display: flex;
+        flex-direction: column;
+      }
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .chat-msg {
+        max-width: 75%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        animation: msgIn 0.3s ease;
+      }
+      .chat-msg.sent {
+        align-self: flex-end;
+        background: var(--accent);
+        color: var(--bg);
+        border-bottom-right-radius: 4px;
+      }
+      .chat-msg.received {
+        align-self: flex-start;
+        background: var(--card-hover);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+      .chat-msg .msg-user {
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        opacity: 0.7;
+      }
+      .chat-input-area {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        background: rgba(21, 29, 46, 0.5);
+      }
+      .chat-input {
+        flex: 1;
+        padding: 10px 14px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--fg);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .chat-input:focus {
+        border-color: var(--accent);
+      }
+      .chat-send {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent);
+        color: var(--bg);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .chat-send:hover {
+        box-shadow: 0 0 15px var(--accent-glow);
+      }
+
+      @keyframes msgIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Flow diagram */
+      .flow-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+      }
+      .flow-icon {
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font-size: 20px;
+        border: 2px solid var(--border);
+        background: var(--card);
+        transition: all 0.3s;
+      }
+      .flow-step:hover .flow-icon {
+        border-color: var(--accent);
+        box-shadow: 0 0 20px rgba(0, 229, 160, 0.1);
+      }
+      .flow-arrow {
+        color: var(--fg-muted);
+        font-size: 18px;
+        animation: arrowPulse 2s infinite;
+      }
+      @keyframes arrowPulse {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Status badge */
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .status-connected {
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent-glow);
+      }
+      .status-disconnected {
+        background: var(--danger);
+      }
+
+      /* Toast */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        background: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        animation: toastIn 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .toast.success {
+        border-left: 3px solid var(--accent);
+      }
+      .toast.error {
+        border-left: 3px solid var(--danger);
+      }
+      .toast.info {
+        border-left: 3px solid var(--info);
+      }
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateX(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      /* Data table */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .data-table th {
+        text-align: left;
+        padding: 10px 14px;
+        background: rgba(30, 42, 66, 0.5);
+        border-bottom: 1px solid var(--border);
+        color: var(--fg-muted);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .data-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+      }
+      .data-table tr:hover td {
+        background: rgba(0, 229, 160, 0.03);
+      }
+
+      /* Tabs */
+      .tab-group {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .tab-btn {
+        padding: 12px 24px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        transition: all 0.2s;
+        font-family: 'Space Grotesk', sans-serif;
+      }
+      .tab-btn.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .tab-btn:hover {
+        color: var(--fg);
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Input fields */
+      .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--fg);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-input:focus {
+        border-color: var(--accent);
+      }
+      .form-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      /* Mobile hamburger */
+      .mobile-toggle {
+        display: none;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 60;
+        width: 40px;
+        height: 40px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        color: var(--fg);
+        font-size: 18px;
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(0, 0, 0, 0.6);
+      }
+
+      /* Progress bar */
+      .progress-track {
+        height: 3px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 2px;
+        transition: width 0.5s ease;
+      }
+
+      /* Animated connector lines */
+      .connector {
+        width: 40px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), transparent);
+        position: relative;
+      }
+      .connector::after {
+        content: '';
+        position: absolute;
+        right: -3px;
+        top: -3px;
+        width: 8px;
+        height: 8px;
+        border-top: 2px solid var(--accent);
+        border-right: 2px solid var(--accent);
+        transform: rotate(45deg);
+      }
+
+      /* Floating particles */
+      .particle {
+        position: fixed;
+        width: 2px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        animation: particleFloat 8s infinite;
+      }
+      @keyframes particleFloat {
+        0% {
+          opacity: 0;
+          transform: translateY(100vh) scale(0);
+        }
+        10% {
+          opacity: 0.6;
+        }
+        90% {
+          opacity: 0.6;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-10vh) scale(1);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .sidebar-overlay.open {
+          display: block;
+        }
+        .mobile-toggle {
+          display: flex;
+        }
+        .main-content {
+          margin-left: 0;
+        }
+        .level-header,
+        .section {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .level-header {
+          padding-top: 60px;
+        }
+      }
+
+      /* Highlight animation for code lines */
+      .code-line-highlight {
+        background: rgba(0, 229, 160, 0.08);
+        display: inline-block;
+        width: 100%;
+        margin: 0 -20px;
+        padding: 0 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Floating particles -->
+    <div id="particles"></div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Mobile toggle -->
+    <button
+      class="mobile-toggle"
+      onclick="toggleSidebar()"
+      aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div
+      class="sidebar-overlay"
+      id="sidebarOverlay"
+      onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div
+            style="
+              width: 36px;
+              height: 36px;
+              background: var(--accent);
+              border-radius: 10px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            ">
+            <i
+              class="fas fa-bolt"
+              style="color: var(--bg); font-size: 16px"></i>
+          </div>
+          <div>
+            <div style="font-weight: 800; font-size: 15px">Backend Mastery</div>
+            <div style="font-size: 11px; color: var(--fg-muted)">
+              Full-Stack Curriculum
+            </div>
+          </div>
+        </div>
+        <div class="progress-track" style="margin-top: 16px">
+          <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div
+          style="font-size: 10px; color: var(--fg-muted); margin-top: 6px"
+          id="progressText">
+          0% complete
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Real-Time</div>
+        <a
+          class="nav-item active"
+          data-page="websocket"
+          onclick="showPage('websocket')">
+          <i class="fas fa-plug" style="width: 16px; text-align: center"></i>
+          WebSockets & Socket.IO
+          <span class="badge badge-current">NEW</span>
+        </a>
+        <a class="nav-item" data-page="chat" onclick="showPage('chat')">
+          <i
+            class="fas fa-comments"
+            style="width: 16px; text-align: center"></i>
+          Chat Application
+          <span class="badge badge-locked">EX</span>
+        </a>
+
+        <div class="nav-group-label">Level 3 — CRUD</div>
+        <a class="nav-item" data-page="crud" onclick="showPage('crud')">
+          <i
+            class="fas fa-database"
+            style="width: 16px; text-align: center"></i>
+          Students CRUD
+          <span class="badge badge-locked">EX 5</span>
+        </a>
+
+        <div class="nav-group-label">Level 4 — Auth</div>
+        <a class="nav-item" data-page="register" onclick="showPage('register')">
+          <i
+            class="fas fa-user-plus"
+            style="width: 16px; text-align: center"></i>
+          Register + Login
+          <span class="badge badge-locked">EX 6</span>
+        </a>
+        <a
+          class="nav-item"
+          data-page="protected"
+          onclick="showPage('protected')">
+          <i
+            class="fas fa-shield-halved"
+            style="width: 16px; text-align: center"></i>
+          Protected Routes
+          <span class="badge badge-locked">EX 7</span>
+        </a>
+
+        <div class="nav-group-label">Level 5 — Roles</div>
+        <a class="nav-item" data-page="roles" onclick="showPage('roles')">
+          <i
+            class="fas fa-user-shield"
+            style="width: 16px; text-align: center"></i>
+          Role-Based Access
+          <span class="badge badge-locked">EX 8</span>
+        </a>
+
+        <div class="nav-group-label">Level 6 — Combined</div>
+        <a class="nav-item" data-page="posts" onclick="showPage('posts')">
+          <i
+            class="fas fa-newspaper"
+            style="width: 16px; text-align: center"></i>
+          Posts CRUD + Auth
+          <span class="badge badge-locked">EX 9</span>
+        </a>
+
+        <div class="nav-group-label">Level 7 — Advanced</div>
+        <a
+          class="nav-item"
+          data-page="pagination"
+          onclick="showPage('pagination')">
+          <i
+            class="fas fa-arrow-right-arrow-left"
+            style="width: 16px; text-align: center"></i>
+          Pagination
+          <span class="badge badge-locked">EX 10</span>
+        </a>
+        <a class="nav-item" data-page="search" onclick="showPage('search')">
+          <i
+            class="fas fa-magnifying-glass"
+            style="width: 16px; text-align: center"></i>
+          Search
+          <span class="badge badge-locked">EX 11</span>
+        </a>
+        <a class="nav-item" data-page="upload" onclick="showPage('upload')">
+          <i
+            class="fas fa-cloud-arrow-up"
+            style="width: 16px; text-align: center"></i>
+          Image Upload
+          <span class="badge badge-locked">EX 12</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-content" id="mainContent">
+      <!-- PAGE: WebSockets & Socket.IO -->
+      <div class="page" id="page-websocket">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: var(--accent-dim); color: var(--accent)">
+            <i class="fas fa-plug"></i> Real-Time
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            WebSockets & Socket.IO
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Understand how real-time communication works — from raw WebSockets
+            to the Socket.IO abstraction layer.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            The Problem with HTTP
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 14px;
+              line-height: 1.8;
+              margin-bottom: 24px;
+            ">
+            Standard HTTP is
+            <strong style="color: var(--fg)">request-response</strong>: the
+            client asks, the server answers, then the connection closes. If you
+            want live data (chat, stock prices, notifications), you'd need to
+            <em>poll</em> — sending requests every few seconds. This is
+            wasteful, slow, and scales poorly.
+          </p>
+
+          <!-- Flow comparison -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 24px;
+              margin-bottom: 40px;
+            ">
+            <div class="concept-card" style="border-color: var(--danger)">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--danger);
+                  text-transform: uppercase;
+                  letter-spacing: 1px;
+                  margin-bottom: 12px;
+                ">
+                <i class="fas fa-xmark"></i> HTTP Polling
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  padding: 20px 0;
+                ">
+                <div class="flow-step">
+                  <div
+                    class="flow-icon"
+                    style="border-color: var(--danger); color: var(--danger)">
+                    <i class="fas fa-laptop"></i>
+                  </div>
+                  <span style="font-size: 10px; color: var(--fg-muted)"
+                    >Client</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                  ">
+                  <i
+                    class="fas fa-arrow-right flow-arrow"
+                    style="color: var(--danger)"></i>
+                  <span style="font-size: 9px; color: var(--fg-muted)"
+                    >request</span
+                  >
+                </div>
+                <div class="flow-step">
+                  <div
+                    class="flow-icon"
+                    style="border-color: var(--danger); color: var(--danger)">
+                    <i class="fas fa-server"></i>
+                  </div>
+                  <span style="font-size: 10px; color: var(--fg-muted)"
+                    >Server</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                  ">
+                  <i
+                    class="fas fa-arrow-left flow-arrow"
+                    style="color: var(--danger)"></i>
+                  <span style="font-size: 9px; color: var(--fg-muted)"
+                    >response</span
+                  >
+                </div>
+                <div class="flow-step">
+                  <div
+                    class="flow-icon"
+                    style="
+                      border-color: var(--danger);
+                      color: var(--danger);
+                      opacity: 0.4;
+                    ">
+                    <i class="fas fa-xmark"></i>
+                  </div>
+                  <span style="font-size: 10px; color: var(--fg-muted)"
+                    >Closed</span
+                  >
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                  text-align: center;
+                ">
+                New connection every time. High latency. Wasted bandwidth.
+              </div>
+            </div>
+
+            <div class="concept-card" style="border-color: var(--accent)">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--accent);
+                  text-transform: uppercase;
+                  letter-spacing: 1px;
+                  margin-bottom: 12px;
+                ">
+                <i class="fas fa-check"></i> WebSocket
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  padding: 20px 0;
+                ">
+                <div class="flow-step">
+                  <div
+                    class="flow-icon"
+                    style="border-color: var(--accent); color: var(--accent)">
+                    <i class="fas fa-laptop"></i>
+                  </div>
+                  <span style="font-size: 10px; color: var(--fg-muted)"
+                    >Client</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                  ">
+                  <i
+                    class="fas fa-arrows-left-right flow-arrow"
+                    style="color: var(--accent)"></i>
+                  <span style="font-size: 9px; color: var(--accent)"
+                    >persistent</span
+                  >
+                </div>
+                <div class="flow-step">
+                  <div
+                    class="flow-icon"
+                    style="border-color: var(--accent); color: var(--accent)">
+                    <i class="fas fa-server"></i>
+                  </div>
+                  <span style="font-size: 10px; color: var(--fg-muted)"
+                    >Server</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                  ">
+                  <i
+                    class="fas fa-infinity flow-arrow"
+                    style="color: var(--accent)"></i>
+                  <span style="font-size: 9px; color: var(--accent)"
+                    >stays open</span
+                  >
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                  text-align: center;
+                ">
+                Full-duplex. Either side can send data anytime. Low latency.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            How WebSocket Handshake Works
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            It starts as a normal HTTP request, then
+            <strong style="color: var(--fg)">upgrades</strong> the protocol.
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">HTTP Upgrade Request</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">GET</span> /chat
+              <span class="syn-obj">HTTP/1.1</span>
+              <span class="syn-prop">Host</span>: example.com
+              <span class="syn-prop">Upgrade</span>:
+              <span class="syn-str">websocket</span>
+              <span class="syn-prop">Connection</span>:
+              <span class="syn-str">Upgrade</span>
+              <span class="syn-prop">Sec-WebSocket-Key</span>:
+              <span class="syn-str">dGhlIHNhbXBsZSBub25jZQ==</span>
+              <span class="syn-prop">Sec-WebSocket-Version</span>:
+              <span class="syn-num">13</span>
+
+              <span class="syn-cm"
+                >// Server responds with 101 Switching Protocols</span
+              >
+              <span class="syn-obj">HTTP/1.1</span>
+              <span class="syn-num">101</span>
+              <span class="syn-str">Switching Protocols</span>
+              <span class="syn-prop">Upgrade</span>:
+              <span class="syn-str">websocket</span>
+              <span class="syn-prop">Connection</span>:
+              <span class="syn-str">Upgrade</span>
+              <span class="syn-prop">Sec-WebSocket-Accept</span>:
+              <span class="syn-str">s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            Why Socket.IO?
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 14px;
+              line-height: 1.8;
+              margin-bottom: 24px;
+            ">
+            Raw WebSockets work, but Socket.IO adds crucial features on top:
+            <strong style="color: var(--fg)">automatic reconnection</strong>,
+            <strong style="color: var(--fg)">fallback to long-polling</strong>,
+            <strong style="color: var(--fg)">rooms/namespaces</strong>, and
+            <strong style="color: var(--fg)">event-based API</strong> instead of
+            raw message parsing.
+          </p>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 16px;
+              margin-bottom: 32px;
+            ">
+            <div class="concept-card" style="text-align: center">
+              <div
+                style="
+                  font-size: 28px;
+                  margin-bottom: 10px;
+                  color: var(--accent);
+                ">
+                <i class="fas fa-rotate"></i>
+              </div>
+              <div
+                style="font-weight: 700; font-size: 13px; margin-bottom: 6px">
+                Auto Reconnect
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                If connection drops, Socket.IO reconnects automatically. Raw
+                WebSocket dies.
+              </div>
+            </div>
+            <div class="concept-card" style="text-align: center">
+              <div
+                style="
+                  font-size: 28px;
+                  margin-bottom: 10px;
+                  color: var(--info);
+                ">
+                <i class="fas fa-layer-group"></i>
+              </div>
+              <div
+                style="font-weight: 700; font-size: 13px; margin-bottom: 6px">
+                Rooms
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                Broadcast to subsets of users. "Only people in room X get this
+                message."
+              </div>
+            </div>
+            <div class="concept-card" style="text-align: center">
+              <div
+                style="
+                  font-size: 28px;
+                  margin-bottom: 10px;
+                  color: var(--warning);
+                ">
+                <i class="fas fa-code"></i>
+              </div>
+              <div
+                style="font-weight: 700; font-size: 13px; margin-bottom: 6px">
+                Event API
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                Emit and listen for named events with data. No manual message
+                parsing.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            Server Setup
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            Socket.IO attaches to your existing HTTP server. Here's the minimal
+            setup:
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">server.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">express</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'express'</span
+              >); <span class="syn-kw">const</span>
+              <span class="syn-obj">http</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'http'</span
+              >); <span class="syn-kw">const</span> {
+              <span class="syn-obj">Server</span> } =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'socket.io'</span
+              >);
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">app</span> =
+              <span class="syn-fn">express</span>();
+              <span class="syn-kw">const</span>
+              <span class="syn-req">server</span> =
+              <span class="syn-obj">http</span>.<span class="syn-fn"
+                >createServer</span
+              >(<span class="syn-req">app</span>);
+              <span class="syn-kw">const</span>
+              <span class="syn-req">io</span> = <span class="syn-kw">new</span>
+              <span class="syn-obj">Server</span>(<span class="syn-req"
+                >server</span
+              >, { <span class="syn-prop">cors</span>: {
+              <span class="syn-prop">origin</span>:
+              <span class="syn-str">'*'</span> } });
+
+              <span class="syn-cm">// Listen for connections</span>
+              <span class="syn-req">io</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'connection'</span>, (<span
+                class="syn-req"
+                >socket</span
+              >) => { <span class="syn-obj">console</span>.<span class="syn-fn"
+                >log</span
+              >(<span class="syn-str">`User connected: </span>${<span
+                class="syn-req"
+                >socket</span
+              >.<span class="syn-prop">id</span>}<span class="syn-str">`</span
+              >);
+
+              <span class="syn-cm">// Listen for chat messages</span>
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'chat message'</span>, (<span
+                class="syn-req"
+                >data</span
+              >) => { <span class="syn-obj">console</span>.<span class="syn-fn"
+                >log</span
+              >(<span class="syn-str">'Received:'</span>,
+              <span class="syn-req">data</span>);
+              <span class="syn-cm">// Broadcast to ALL connected clients</span>
+              <span class="syn-req">io</span>.<span class="syn-fn">emit</span
+              >(<span class="syn-str">'chat message'</span>,
+              <span class="syn-req">data</span>); });
+
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'disconnect'</span>, () => {
+              <span class="syn-obj">console</span>.<span class="syn-fn"
+                >log</span
+              >(<span class="syn-str">`User left: </span>${<span class="syn-req"
+                >socket</span
+              >.<span class="syn-prop">id</span>}<span class="syn-str">`</span
+              >); }); });
+
+              <span class="syn-req">server</span>.<span class="syn-fn"
+                >listen</span
+              >(<span class="syn-num">3000</span>, () => {
+              <span class="syn-obj">console</span>.<span class="syn-fn"
+                >log</span
+              >(<span class="syn-str">'Server running on port 3000'</span>); });
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            Client Setup
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            On the frontend, you connect and emit/listen for the same events:
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">index.html (client side)</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-cm"
+                >&lt;!-- Load Socket.IO client from CDN --&gt;</span
+              >
+              <span class="syn-kw">&lt;script</span>
+              <span class="syn-prop">src</span>=<span class="syn-str"
+                >"/socket.io/socket.io.js"</span
+              ><span class="syn-kw">&gt;&lt;/script&gt;</span>
+
+              <span class="syn-kw">&lt;script&gt;</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">socket</span> =
+              <span class="syn-fn">io</span>();
+              <span class="syn-cm">// auto-connects to same host</span>
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">form</span> =
+              <span class="syn-obj">document</span>.<span class="syn-fn"
+                >getElementById</span
+              >(<span class="syn-str">'chat-form'</span>);
+              <span class="syn-kw">const</span>
+              <span class="syn-req">input</span> =
+              <span class="syn-obj">document</span>.<span class="syn-fn"
+                >getElementById</span
+              >(<span class="syn-str">'msg-input'</span>);
+              <span class="syn-kw">const</span>
+              <span class="syn-req">messages</span> =
+              <span class="syn-obj">document</span>.<span class="syn-fn"
+                >getElementById</span
+              >(<span class="syn-str">'messages'</span>);
+
+              <span class="syn-cm">// Send message</span>
+              <span class="syn-req">form</span>.<span class="syn-fn"
+                >addEventListener</span
+              >(<span class="syn-str">'submit'</span>, (<span class="syn-req"
+                >e</span
+              >) => { <span class="syn-req">e</span>.<span class="syn-fn"
+                >preventDefault</span
+              >(); <span class="syn-req">socket</span>.<span class="syn-fn"
+                >emit</span
+              >(<span class="syn-str">'chat message'</span>, {
+              <span class="syn-prop">user</span>:
+              <span class="syn-str">'Alice'</span>,
+              <span class="syn-prop">text</span>:
+              <span class="syn-req">input</span>.<span class="syn-prop"
+                >value</span
+              >
+              });
+              <span class="syn-req">input</span>.<span class="syn-prop"
+                >value</span
+              >
+              = <span class="syn-str">''</span>; });
+
+              <span class="syn-cm"
+                >// Receive message (from ANY user, including yourself)</span
+              >
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'chat message'</span>, (<span
+                class="syn-req"
+                >data</span
+              >) => { <span class="syn-kw">const</span>
+              <span class="syn-req">div</span> =
+              <span class="syn-obj">document</span>.<span class="syn-fn"
+                >createElement</span
+              >(<span class="syn-str">'div'</span>);
+              <span class="syn-req">div</span>.<span class="syn-prop"
+                >textContent</span
+              >
+              = <span class="syn-str">`</span>${<span class="syn-req">data</span
+              >.<span class="syn-prop">user</span>}<span class="syn-str"
+                >: </span
+              >${<span class="syn-req">data</span>.<span class="syn-prop"
+                >text</span
+              >}<span class="syn-str">`</span>;
+              <span class="syn-req">messages</span>.<span class="syn-fn"
+                >appendChild</span
+              >(<span class="syn-req">div</span>); });
+              <span class="syn-kw">&lt;/script&gt;</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            Key Socket.IO Methods
+          </h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div class="concept-card">
+              <code
+                style="
+                  color: var(--accent);
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 13px;
+                "
+                >socket.emit(event, data)</code
+              >
+              <p
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  margin-top: 8px;
+                  line-height: 1.6;
+                ">
+                Sends a message to the server. The server's
+                <code>socket.on(event)`</code> handler receives it.
+              </p>
+            </div>
+            <div class="concept-card">
+              <code
+                style="
+                  color: var(--info);
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 13px;
+                "
+                >io.emit(event, data)</code
+              >
+              <p
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  margin-top: 8px;
+                  line-height: 1.6;
+                ">
+                Server sends to
+                <strong style="color: var(--fg)">ALL</strong> connected clients.
+                Everyone receives it.
+              </p>
+            </div>
+            <div class="concept-card">
+              <code
+                style="
+                  color: var(--warning);
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 13px;
+                "
+                >socket.broadcast.emit(event, data)</code
+              >
+              <p
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  margin-top: 8px;
+                  line-height: 1.6;
+                ">
+                Sends to everyone
+                <strong style="color: var(--fg)">except</strong> the sender.
+                Useful for "others are typing" indicators.
+              </p>
+            </div>
+            <div class="concept-card">
+              <code
+                style="
+                  color: var(--purple);
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 13px;
+                "
+                >socket.join(room) / io.to(room).emit()</code
+              >
+              <p
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  margin-top: 8px;
+                  line-height: 1.6;
+                ">
+                Join a room, then broadcast only to members of that room. Like a
+                group chat channel.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Chat Application -->
+      <div class="page" id="page-chat" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: var(--accent-dim); color: var(--accent)">
+            <i class="fas fa-comments"></i> Exercise — Real-Time Chat
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Live Chat Demo
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            This simulates a Socket.IO chat. Type a message and watch it appear
+            in real-time. A bot responds to demonstrate the bidirectional flow.
+          </p>
+        </div>
+
+        <div class="section">
+          <div
+            style="display: grid; grid-template-columns: 1fr 380px; gap: 32px">
+            <!-- Chat UI -->
+            <div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  margin-bottom: 16px;
+                ">
+                <span
+                  class="status-dot status-connected"
+                  id="chatStatus"></span>
+                <span
+                  style="
+                    font-size: 12px;
+                    color: var(--accent);
+                    font-weight: 600;
+                  "
+                  id="chatStatusText"
+                  >Connected</span
+                >
+                <span
+                  style="
+                    font-size: 11px;
+                    color: var(--fg-muted);
+                    margin-left: auto;
+                  "
+                  id="onlineCount"
+                  >3 online</span
+                >
+              </div>
+              <div class="chat-container" id="chatContainer">
+                <div class="chat-messages" id="chatMessages">
+                  <!-- Messages populated by JS -->
+                </div>
+                <div class="chat-input-area">
+                  <input
+                    type="text"
+                    class="chat-input"
+                    id="chatInput"
+                    placeholder="Type a message..."
+                    autocomplete="off" />
+                  <button
+                    class="chat-send"
+                    id="chatSendBtn"
+                    aria-label="Send message">
+                    <i class="fas fa-paper-plane" style="font-size: 14px"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Event log -->
+            <div>
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--fg-muted);
+                  text-transform: uppercase;
+                  letter-spacing: 1px;
+                  margin-bottom: 12px;
+                ">
+                <i class="fas fa-terminal"></i> Socket Event Log
+              </div>
+              <div
+                class="code-block"
+                style="height: 380px; overflow-y: auto"
+                id="eventLog">
+                <div
+                  class="code-content"
+                  id="eventLogContent"
+                  style="font-size: 11px; line-height: 1.8"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px">
+            Full Chat Server Code
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            Here's the complete server that powers the chat you just tested:
+          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">chat-server.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">express</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'express'</span
+              >); <span class="syn-kw">const</span>
+              <span class="syn-obj">http</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'http'</span
+              >); <span class="syn-kw">const</span> {
+              <span class="syn-obj">Server</span> } =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'socket.io'</span
+              >);
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">app</span> =
+              <span class="syn-fn">express</span>();
+              <span class="syn-req">app</span>.<span class="syn-fn">use</span
+              >(<span class="syn-obj">express</span>.<span class="syn-fn"
+                >static</span
+              >(<span class="syn-str">'public'</span>));
+              <span class="syn-kw">const</span>
+              <span class="syn-req">server</span> =
+              <span class="syn-obj">http</span>.<span class="syn-fn"
+                >createServer</span
+              >(<span class="syn-req">app</span>);
+              <span class="syn-kw">const</span>
+              <span class="syn-req">io</span> = <span class="syn-kw">new</span>
+              <span class="syn-obj">Server</span>(<span class="syn-req"
+                >server</span
+              >);
+
+              <span class="syn-cm">// Track users</span>
+              <span class="syn-kw">let</span>
+              <span class="syn-req">users</span> = [];
+
+              <span class="syn-req">io</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'connection'</span>, (<span
+                class="syn-req"
+                >socket</span
+              >) => {
+
+              <span class="syn-cm">// User joins with a username</span>
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'join'</span>, (<span class="syn-req"
+                >username</span
+              >) => { <span class="syn-req">socket</span>.<span class="syn-prop"
+                >username</span
+              >
+              = <span class="syn-req">username</span>;
+              <span class="syn-req">users</span>.<span class="syn-fn">push</span
+              >({ <span class="syn-prop">id</span>:
+              <span class="syn-req">socket</span>.<span class="syn-prop"
+                >id</span
+              >, <span class="syn-prop">name</span>:
+              <span class="syn-req">username</span> });
+
+              <span class="syn-cm">// Tell everyone someone joined</span>
+              <span class="syn-req">io</span>.<span class="syn-fn">emit</span
+              >(<span class="syn-str">'user-joined'</span>, {
+              <span class="syn-prop">user</span>:
+              <span class="syn-req">username</span>,
+              <span class="syn-prop">users</span>:
+              <span class="syn-req">users</span>.<span class="syn-fn">map</span
+              >(<span class="syn-req">u</span> =>
+              <span class="syn-req">u</span>.<span class="syn-prop">name</span>)
+              }); });
+
+              <span class="syn-cm">// Chat message</span>
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'chat message'</span>, (<span
+                class="syn-req"
+                >msg</span
+              >) => { <span class="syn-req">io</span>.<span class="syn-fn"
+                >emit</span
+              >(<span class="syn-str">'chat message'</span>, {
+              <span class="syn-prop">user</span>:
+              <span class="syn-req">socket</span>.<span class="syn-prop"
+                >username</span
+              >, <span class="syn-prop">text</span>:
+              <span class="syn-req">msg</span>,
+              <span class="syn-prop">time</span>:
+              <span class="syn-kw">new</span>
+              <span class="syn-obj">Date</span>().<span class="syn-fn"
+                >toLocaleTimeString</span
+              >() }); });
+
+              <span class="syn-cm">// Typing indicator</span>
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'typing'</span>, () => {
+              <span class="syn-req">socket</span>.<span class="syn-prop"
+                >broadcast</span
+              >.<span class="syn-fn">emit</span>(<span class="syn-str"
+                >'typing'</span
+              >, <span class="syn-req">socket</span>.<span class="syn-prop"
+                >username</span
+              >); });
+
+              <span class="syn-cm">// Disconnect</span>
+              <span class="syn-req">socket</span>.<span class="syn-fn">on</span
+              >(<span class="syn-str">'disconnect'</span>, () => {
+              <span class="syn-req">users</span> =
+              <span class="syn-req">users</span>.<span class="syn-fn"
+                >filter</span
+              >(<span class="syn-req">u</span> =>
+              <span class="syn-req">u</span>.<span class="syn-prop">id</span>
+              !== <span class="syn-req">socket</span>.<span class="syn-prop"
+                >id</span
+              >); <span class="syn-req">io</span>.<span class="syn-fn"
+                >emit</span
+              >(<span class="syn-str">'user-left'</span>, {
+              <span class="syn-prop">user</span>:
+              <span class="syn-req">socket</span>.<span class="syn-prop"
+                >username</span
+              >, <span class="syn-prop">users</span>:
+              <span class="syn-req">users</span>.<span class="syn-fn">map</span
+              >(<span class="syn-req">u</span> =>
+              <span class="syn-req">u</span>.<span class="syn-prop">name</span>)
+              }); }); });
+
+              <span class="syn-req">server</span>.<span class="syn-fn"
+                >listen</span
+              >(<span class="syn-num">3000</span>);
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: CRUD Students -->
+      <div class="page" id="page-crud" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(77, 171, 247, 0.12); color: var(--info)">
+            <i class="fas fa-database"></i> Level 3 — Exercise 5
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Students CRUD
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Master Create, Read, Update, Delete. No auth — just pure REST
+            endpoints.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            The Model
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">models/Student.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">mongoose</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'mongoose'</span
+              >);
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">studentSchema</span> =
+              <span class="syn-kw">new</span>
+              <span class="syn-obj">mongoose</span>.<span class="syn-obj"
+                >Schema</span
+              >({ <span class="syn-prop">name</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">age</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">Number</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">email</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span>,
+              <span class="syn-prop">unique</span>:
+              <span class="syn-kw">true</span> } }, {
+              <span class="syn-prop">timestamps</span>:
+              <span class="syn-kw">true</span> });
+
+              <span class="syn-kw">module</span>.<span class="syn-prop"
+                >exports</span
+              >
+              = <span class="syn-obj">mongoose</span>.<span class="syn-fn"
+                >model</span
+              >(<span class="syn-str">'Student'</span>,
+              <span class="syn-req">studentSchema</span>);
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            API Endpoints & Playground
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            Click any endpoint to see the code and try a simulated request.
+          </p>
+
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              margin-bottom: 24px;
+            ">
+            <div class="api-endpoint" onclick="showCrudEndpoint('get-all')">
+              <span class="api-method method-get">GET</span>
+              <span class="api-url">/students</span>
+              <span
+                style="
+                  margin-left: auto;
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                "
+                >List all</span
+              >
+            </div>
+            <div class="api-endpoint" onclick="showCrudEndpoint('get-one')">
+              <span class="api-method method-get">GET</span>
+              <span class="api-url">/students/:id</span>
+              <span
+                style="
+                  margin-left: auto;
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                "
+                >Get one</span
+              >
+            </div>
+            <div class="api-endpoint" onclick="showCrudEndpoint('create')">
+              <span class="api-method method-post">POST</span>
+              <span class="api-url">/students</span>
+              <span
+                style="
+                  margin-left: auto;
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                "
+                >Create</span
+              >
+            </div>
+            <div class="api-endpoint" onclick="showCrudEndpoint('update')">
+              <span class="api-method method-put">PUT</span>
+              <span class="api-url">/students/:id</span>
+              <span
+                style="
+                  margin-left: auto;
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                "
+                >Update</span
+              >
+            </div>
+            <div class="api-endpoint" onclick="showCrudEndpoint('delete')">
+              <span class="api-method method-delete">DELETE</span>
+              <span class="api-url">/students/:id</span>
+              <span
+                style="
+                  margin-left: auto;
+                  font-size: 11px;
+                  color: var(--fg-muted);
+                "
+                >Delete</span
+              >
+            </div>
+          </div>
+
+          <div id="crudPlayground"></div>
+        </div>
+      </div>
+
+      <!-- PAGE: Register + Login -->
+      <div class="page" id="page-register" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(255, 179, 71, 0.12); color: var(--warning)">
+            <i class="fas fa-key"></i> Level 4 — Exercise 6
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Register + Login
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Password hashing with bcrypt, token generation with JWT. The
+            foundation of every auth system.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 16px">
+            The Auth Flow
+          </h2>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 0;
+              justify-content: center;
+              flex-wrap: wrap;
+              padding: 20px 0;
+              margin-bottom: 32px;
+            ">
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--info); color: var(--info)">
+                <i class="fas fa-user-plus"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Register</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Hash password</span
+              >
+            </div>
+            <div class="connector"></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--warning); color: var(--warning)">
+                <i class="fas fa-right-to-bracket"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Login</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Verify + sign JWT</span
+              >
+            </div>
+            <div class="connector"></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--accent); color: var(--accent)">
+                <i class="fas fa-ticket"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Get Token</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Client stores it</span
+              >
+            </div>
+            <div class="connector"></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--purple); color: var(--purple)">
+                <i class="fas fa-lock"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Protected</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Send token in header</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="tab-group">
+            <button class="tab-btn active" onclick="showAuthTab('user-model')">
+              User Model
+            </button>
+            <button class="tab-btn" onclick="showAuthTab('register-code')">
+              POST /register
+            </button>
+            <button class="tab-btn" onclick="showAuthTab('login-code')">
+              POST /login
+            </button>
+            <button class="tab-btn" onclick="showAuthTab('demo')">
+              Interactive Demo
+            </button>
+          </div>
+
+          <div
+            class="tab-panel active"
+            id="tab-user-model"
+            style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px">models/User.js</span>
+              </div>
+              <div class="code-content">
+                <span class="syn-kw">const</span>
+                <span class="syn-obj">mongoose</span> =
+                <span class="syn-fn">require</span>(<span class="syn-str"
+                  >'mongoose'</span
+                >); <span class="syn-kw">const</span>
+                <span class="syn-obj">bcrypt</span> =
+                <span class="syn-fn">require</span>(<span class="syn-str"
+                  >'bcryptjs'</span
+                >);
+
+                <span class="syn-kw">const</span>
+                <span class="syn-req">userSchema</span> =
+                <span class="syn-kw">new</span>
+                <span class="syn-obj">mongoose</span>.<span class="syn-obj"
+                  >Schema</span
+                >({ <span class="syn-prop">name</span>: {
+                <span class="syn-prop">type</span>:
+                <span class="syn-obj">String</span>,
+                <span class="syn-prop">required</span>:
+                <span class="syn-kw">true</span> },
+                <span class="syn-prop">email</span>: {
+                <span class="syn-prop">type</span>:
+                <span class="syn-obj">String</span>,
+                <span class="syn-prop">required</span>:
+                <span class="syn-kw">true</span>,
+                <span class="syn-prop">unique</span>:
+                <span class="syn-kw">true</span> },
+                <span class="syn-prop">password</span>: {
+                <span class="syn-prop">type</span>:
+                <span class="syn-obj">String</span>,
+                <span class="syn-prop">required</span>:
+                <span class="syn-kw">true</span> } }, {
+                <span class="syn-prop">timestamps</span>:
+                <span class="syn-kw">true</span> });
+
+                <span class="syn-cm">// Hash password BEFORE saving</span>
+                <span class="syn-req">userSchema</span>.<span class="syn-fn"
+                  >pre</span
+                >(<span class="syn-str">'save'</span>,
+                <span class="syn-kw">async</span>
+                <span class="syn-kw">function</span> (<span class="syn-req"
+                  >next</span
+                >) { <span class="syn-kw">if</span> (!<span class="syn-kw"
+                  >this</span
+                >.<span class="syn-fn">isModified</span>(<span class="syn-str"
+                  >'password'</span
+                >)) <span class="syn-kw">return</span>
+                <span class="syn-fn">next</span>();
+                <span class="syn-kw">this</span>.<span class="syn-prop"
+                  >password</span
+                >
+                = <span class="syn-kw">await</span>
+                <span class="syn-obj">bcrypt</span>.<span class="syn-fn"
+                  >hash</span
+                >(<span class="syn-kw">this</span>.<span class="syn-prop"
+                  >password</span
+                >, <span class="syn-num">10</span>);
+                <span class="syn-fn">next</span>(); });
+
+                <span class="syn-cm">// Method to compare passwords</span>
+                <span class="syn-req">userSchema</span>.<span class="syn-prop"
+                  >methods</span
+                >.<span class="syn-fn">comparePassword</span> =
+                <span class="syn-kw">async</span>
+                <span class="syn-kw">function</span>(<span class="syn-req"
+                  >candidate</span
+                >) { <span class="syn-kw">return</span>
+                <span class="syn-obj">bcrypt</span>.<span class="syn-fn"
+                  >compare</span
+                >(<span class="syn-req">candidate</span>,
+                <span class="syn-kw">this</span>.<span class="syn-prop"
+                  >password</span
+                >); };
+
+                <span class="syn-kw">module</span>.<span class="syn-prop"
+                  >exports</span
+                >
+                = <span class="syn-obj">mongoose</span>.<span class="syn-fn"
+                  >model</span
+                >(<span class="syn-str">'User'</span>,
+                <span class="syn-req">userSchema</span>);
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="tab-panel"
+            id="tab-register-code"
+            style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px">routes/auth.js — Register</span>
+              </div>
+              <div class="code-content">
+                <span class="syn-kw">const</span>
+                <span class="syn-obj">User</span> =
+                <span class="syn-fn">require</span>(<span class="syn-str"
+                  >'../models/User'</span
+                >);
+
+                <span class="syn-req">router</span>.<span class="syn-fn"
+                  >post</span
+                >(<span class="syn-str">'/register'</span>,
+                <span class="syn-kw">async</span> (<span class="syn-req"
+                  >req</span
+                >, <span class="syn-res">res</span>) => {
+                <span class="syn-kw">try</span> {
+                <span class="syn-kw">const</span> {
+                <span class="syn-req">name</span>,
+                <span class="syn-req">email</span>,
+                <span class="syn-req">password</span> } =
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >body</span
+                >;
+
+                <span class="syn-cm">// Check if user already exists</span>
+                <span class="syn-kw">const</span>
+                <span class="syn-req">existing</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">User</span>.<span class="syn-fn"
+                  >findOne</span
+                >({ <span class="syn-prop">email</span> });
+                <span class="syn-kw">if</span> (<span class="syn-req"
+                  >existing</span
+                >) { <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">400</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Email already in use'</span> }); }
+
+                <span class="syn-cm"
+                  >// Create user (password gets hashed by pre-save hook)</span
+                >
+                <span class="syn-kw">const</span>
+                <span class="syn-req">user</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">User</span>.<span class="syn-fn"
+                  >create</span
+                >({ <span class="syn-req">name</span>,
+                <span class="syn-req">email</span>,
+                <span class="syn-req">password</span> });
+
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">201</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">message</span>:
+                <span class="syn-str">'User created'</span>,
+                <span class="syn-prop">user</span>: {
+                <span class="syn-prop">id</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >_id</span
+                >, <span class="syn-prop">name</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >name</span
+                >, <span class="syn-prop">email</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >email</span
+                >
+                } }); } <span class="syn-kw">catch</span> (<span class="syn-req"
+                  >err</span
+                >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">500</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-req">err</span>.<span class="syn-prop"
+                  >message</span
+                >
+                }); } });
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-login-code" style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px">routes/auth.js — Login</span>
+              </div>
+              <div class="code-content">
+                <span class="syn-kw">const</span>
+                <span class="syn-obj">jwt</span> =
+                <span class="syn-fn">require</span>(<span class="syn-str"
+                  >'jsonwebtoken'</span
+                >); <span class="syn-kw">const</span>
+                <span class="syn-obj">User</span> =
+                <span class="syn-fn">require</span>(<span class="syn-str"
+                  >'../models/User'</span
+                >);
+
+                <span class="syn-req">router</span>.<span class="syn-fn"
+                  >post</span
+                >(<span class="syn-str">'/login'</span>,
+                <span class="syn-kw">async</span> (<span class="syn-req"
+                  >req</span
+                >, <span class="syn-res">res</span>) => {
+                <span class="syn-kw">try</span> {
+                <span class="syn-kw">const</span> {
+                <span class="syn-req">email</span>,
+                <span class="syn-req">password</span> } =
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >body</span
+                >;
+
+                <span class="syn-cm">// Find user</span>
+                <span class="syn-kw">const</span>
+                <span class="syn-req">user</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">User</span>.<span class="syn-fn"
+                  >findOne</span
+                >({ <span class="syn-prop">email</span> });
+                <span class="syn-kw">if</span> (!<span class="syn-req"
+                  >user</span
+                >) { <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">400</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Invalid credentials'</span> }); }
+
+                <span class="syn-cm">// Compare password</span>
+                <span class="syn-kw">const</span>
+                <span class="syn-req">isMatch</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-req">user</span>.<span class="syn-fn"
+                  >comparePassword</span
+                >(<span class="syn-req">password</span>);
+                <span class="syn-kw">if</span> (!<span class="syn-req"
+                  >isMatch</span
+                >) { <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">400</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Invalid credentials'</span> }); }
+
+                <span class="syn-cm">// Generate JWT</span>
+                <span class="syn-kw">const</span>
+                <span class="syn-req">token</span> =
+                <span class="syn-obj">jwt</span>.<span class="syn-fn">sign</span
+                >( { <span class="syn-prop">userId</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >_id</span
+                >, <span class="syn-prop">role</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >role</span
+                >
+                }, <span class="syn-obj">process</span>.<span class="syn-prop"
+                  >env</span
+                >.<span class="syn-prop">JWT_SECRET</span>, {
+                <span class="syn-prop">expiresIn</span>:
+                <span class="syn-str">'7d'</span> } );
+
+                <span class="syn-res">res</span>.<span class="syn-fn">json</span
+                >({ <span class="syn-prop">token</span>,
+                <span class="syn-prop">user</span>: {
+                <span class="syn-prop">id</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >_id</span
+                >, <span class="syn-prop">name</span>:
+                <span class="syn-req">user</span>.<span class="syn-prop"
+                  >name</span
+                >
+                } }); } <span class="syn-kw">catch</span> (<span class="syn-req"
+                  >err</span
+                >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">500</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-req">err</span>.<span class="syn-prop"
+                  >message</span
+                >
+                }); } });
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-demo" style="padding-top: 24px">
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+              <!-- Register form -->
+              <div class="concept-card">
+                <div
+                  style="
+                    font-size: 14px;
+                    font-weight: 700;
+                    margin-bottom: 16px;
+                  ">
+                  <i
+                    class="fas fa-user-plus"
+                    style="color: var(--info); margin-right: 8px"></i
+                  >Register
+                </div>
+                <div style="margin-bottom: 12px">
+                  <label class="form-label">Name</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="regName"
+                    value="Alice Johnson" />
+                </div>
+                <div style="margin-bottom: 12px">
+                  <label class="form-label">Email</label>
+                  <input
+                    type="email"
+                    class="form-input"
+                    id="regEmail"
+                    value="alice@example.com" />
+                </div>
+                <div style="margin-bottom: 16px">
+                  <label class="form-label">Password</label>
+                  <input
+                    type="password"
+                    class="form-input"
+                    id="regPassword"
+                    value="secret123" />
+                </div>
+                <button
+                  class="btn-send"
+                  style="width: 100%; justify-content: center"
+                  onclick="simulateRegister()">
+                  <i class="fas fa-user-plus"></i> Register
+                </button>
+                <div
+                  id="regResult"
+                  style="
+                    margin-top: 12px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 11px;
+                    line-height: 1.6;
+                    white-space: pre-wrap;
+                  "></div>
+              </div>
+
+              <!-- Login form -->
+              <div class="concept-card">
+                <div
+                  style="
+                    font-size: 14px;
+                    font-weight: 700;
+                    margin-bottom: 16px;
+                  ">
+                  <i
+                    class="fas fa-right-to-bracket"
+                    style="color: var(--warning); margin-right: 8px"></i
+                  >Login
+                </div>
+                <div style="margin-bottom: 12px">
+                  <label class="form-label">Email</label>
+                  <input
+                    type="email"
+                    class="form-input"
+                    id="loginEmail"
+                    value="alice@example.com" />
+                </div>
+                <div style="margin-bottom: 16px">
+                  <label class="form-label">Password</label>
+                  <input
+                    type="password"
+                    class="form-input"
+                    id="loginPassword"
+                    value="secret123" />
+                </div>
+                <button
+                  class="btn-send"
+                  style="
+                    width: 100%;
+                    justify-content: center;
+                    background: var(--warning);
+                  "
+                  onclick="simulateLogin()">
+                  <i class="fas fa-right-to-bracket"></i> Login
+                </button>
+                <div
+                  id="loginResult"
+                  style="
+                    margin-top: 12px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 11px;
+                    line-height: 1.6;
+                    white-space: pre-wrap;
+                  "></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 12px">
+            How bcrypt Works
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              line-height: 1.8;
+              margin-bottom: 20px;
+            ">
+            bcrypt doesn't just "encrypt" — it
+            <strong style="color: var(--fg)">hashes with a salt</strong>. The
+            same password produces different hashes each time. The salt is
+            embedded in the output hash string itself.
+          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">What happens inside bcrypt</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-cm">// "secret123" → hashed</span>
+              <span class="syn-str"
+                >"$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"</span
+              >
+              <span class="syn-cm">// │ │ │ │</span>
+              <span class="syn-cm"
+                >// │ │ └── The actual hash └── Salt (random, embedded)</span
+              >
+              <span class="syn-cm"
+                >// │ └── Cost factor (2^10 = 1024 rounds)</span
+              >
+              <span class="syn-cm">// └── Algorithm version</span>
+
+              <span class="syn-cm"
+                >// Verify: bcrypt extracts the salt from the stored hash,</span
+              >
+              <span class="syn-cm">// re-hashes the input, and compares.</span>
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">bcrypt</span>.<span class="syn-fn"
+                >compare</span
+              >(<span class="syn-str">"secret123"</span>, storedHash);
+              <span class="syn-cm">// true</span>
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">bcrypt</span>.<span class="syn-fn"
+                >compare</span
+              >(<span class="syn-str">"wrong"</span>, storedHash);
+              <span class="syn-cm">// false</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Protected Routes -->
+      <div class="page" id="page-protected" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(255, 179, 71, 0.12); color: var(--warning)">
+            <i class="fas fa-shield-halved"></i> Level 4 — Exercise 7
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Protected Routes
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Middleware that verifies the JWT token on every protected request.
+            No token = 401.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            JWT Middleware
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">middleware/auth.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">jwt</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'jsonwebtoken'</span
+              >);
+
+              <span class="syn-kw">const</span>
+              <span class="syn-mw">auth</span> = (<span class="syn-req"
+                >req</span
+              >, <span class="syn-res">res</span>,
+              <span class="syn-req">next</span>) => {
+              <span class="syn-cm">// 1. Get token from header</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">header</span> =
+              <span class="syn-req">req</span>.<span class="syn-prop"
+                >headers</span
+              >[<span class="syn-str">'authorization'</span>];
+
+              <span class="syn-kw">if</span> (!<span class="syn-req"
+                >header</span
+              >
+              || !<span class="syn-req">header</span>.<span class="syn-fn"
+                >startsWith</span
+              >(<span class="syn-str">'Bearer '</span>)) {
+              <span class="syn-kw">return</span>
+              <span class="syn-res">res</span>.<span class="syn-fn">status</span
+              >(<span class="syn-num">401</span>).<span class="syn-fn"
+                >json</span
+              >({ <span class="syn-prop">error</span>:
+              <span class="syn-str">'No token provided'</span> }); }
+
+              <span class="syn-cm"
+                >// 2. Extract the token (remove "Bearer " prefix)</span
+              >
+              <span class="syn-kw">const</span>
+              <span class="syn-req">token</span> =
+              <span class="syn-req">header</span>.<span class="syn-fn"
+                >split</span
+              >(<span class="syn-str">' '</span>)[<span class="syn-num">1</span
+              >];
+
+              <span class="syn-kw">try</span> {
+              <span class="syn-cm">// 3. Verify & decode</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">decoded</span> =
+              <span class="syn-obj">jwt</span>.<span class="syn-fn">verify</span
+              >(<span class="syn-req">token</span>,
+              <span class="syn-obj">process</span>.<span class="syn-prop"
+                >env</span
+              >.<span class="syn-prop">JWT_SECRET</span>);
+
+              <span class="syn-cm">// 4. Attach user info to request</span>
+              <span class="syn-req">req</span>.<span class="syn-prop"
+                >user</span
+              >
+              = <span class="syn-req">decoded</span>;
+              <span class="syn-fn">next</span>();
+              <span class="syn-cm">// Continue to the route handler</span> }
+              <span class="syn-kw">catch</span> (<span class="syn-req">err</span
+              >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                >status</span
+              >(<span class="syn-num">401</span>).<span class="syn-fn"
+                >json</span
+              >({ <span class="syn-prop">error</span>:
+              <span class="syn-str">'Invalid or expired token'</span> }); } };
+
+              <span class="syn-kw">module</span>.<span class="syn-prop"
+                >exports</span
+              >
+              = <span class="syn-mw">auth</span>;
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Using the Middleware
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">routes/profile.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-mw">auth</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'../middleware/auth'</span
+              >);
+
+              <span class="syn-cm"
+                >// Protected route — auth middleware runs FIRST</span
+              >
+              <span class="syn-req">router</span>.<span class="syn-fn">get</span
+              >(<span class="syn-str">'/profile'</span>,
+              <span class="syn-mw">auth</span>,
+              <span class="syn-kw">async</span> (<span class="syn-req">req</span
+              >, <span class="syn-res">res</span>) => {
+              <span class="syn-cm"
+                >// req.user is available because middleware passed</span
+              >
+              <span class="syn-kw">const</span>
+              <span class="syn-req">user</span> =
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">User</span>.<span class="syn-fn"
+                >findById</span
+              >(<span class="syn-req">req</span>.<span class="syn-prop"
+                >user</span
+              >.<span class="syn-prop">userId</span>).<span class="syn-fn"
+                >select</span
+              >(<span class="syn-str">'-password'</span>);
+              <span class="syn-res">res</span>.<span class="syn-fn">json</span
+              >(<span class="syn-req">user</span>); });
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Try It: With vs Without Token
+          </h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+            <div class="concept-card">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--danger);
+                  text-transform: uppercase;
+                  letter-spacing: 1px;
+                  margin-bottom: 16px;
+                ">
+                <i class="fas fa-xmark"></i> No Token
+              </div>
+              <button
+                class="btn-send"
+                style="background: var(--danger)"
+                onclick="simulateProtected(false)">
+                <i class="fas fa-paper-plane"></i> GET /profile (no token)
+              </button>
+              <div
+                id="protectedNoToken"
+                style="
+                  margin-top: 12px;
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 11px;
+                  white-space: pre-wrap;
+                  line-height: 1.6;
+                  color: var(--danger);
+                "></div>
+            </div>
+            <div class="concept-card">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--accent);
+                  text-transform: uppercase;
+                  letter-spacing: 1px;
+                  margin-bottom: 16px;
+                ">
+                <i class="fas fa-check"></i> With Token
+              </div>
+              <button class="btn-send" onclick="simulateProtected(true)">
+                <i class="fas fa-paper-plane"></i> GET /profile (with token)
+              </button>
+              <div
+                id="protectedWithToken"
+                style="
+                  margin-top: 12px;
+                  font-family: 'JetBrains Mono', monospace;
+                  font-size: 11px;
+                  white-space: pre-wrap;
+                  line-height: 1.6;
+                  color: var(--accent);
+                "></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Roles -->
+      <div class="page" id="page-roles" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(177, 151, 252, 0.12); color: var(--purple)">
+            <i class="fas fa-user-shield"></i> Level 5 — Exercise 8
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Role-Based Access
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Not all users are equal. Add a role field and create middleware that
+            blocks unauthorized access.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Updated User Model
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">models/User.js (updated)</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-cm">// Add role field with default "user"</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">userSchema</span> =
+              <span class="syn-kw">new</span>
+              <span class="syn-obj">mongoose</span>.<span class="syn-obj"
+                >Schema</span
+              >({ <span class="syn-prop">name</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">email</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span>,
+              <span class="syn-prop">unique</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">password</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">role</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">enum</span>: [<span class="syn-str"
+                >'admin'</span
+              >, <span class="syn-str">'user'</span>],
+              <span class="syn-prop">default</span>:
+              <span class="syn-str">'user'</span> } }, {
+              <span class="syn-prop">timestamps</span>:
+              <span class="syn-kw">true</span> });
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Admin Middleware
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">middleware/admin.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-mw">admin</span> = (<span class="syn-req"
+                >req</span
+              >, <span class="syn-res">res</span>,
+              <span class="syn-req">next</span>) => {
+              <span class="syn-kw">if</span> (<span class="syn-req">req</span
+              >.<span class="syn-prop">user</span>.<span class="syn-prop"
+                >role</span
+              >
+              !== <span class="syn-str">'admin'</span>) {
+              <span class="syn-kw">return</span>
+              <span class="syn-res">res</span>.<span class="syn-fn">status</span
+              >(<span class="syn-num">403</span>).<span class="syn-fn"
+                >json</span
+              >({ <span class="syn-prop">error</span>:
+              <span class="syn-str">'Access denied. Admin only.'</span> }); }
+              <span class="syn-fn">next</span>(); };
+
+              <span class="syn-kw">module</span>.<span class="syn-prop"
+                >exports</span
+              >
+              = <span class="syn-mw">admin</span>;
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Admin Route — Stacked Middleware
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">routes/admin.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-mw">auth</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'../middleware/auth'</span
+              >); <span class="syn-kw">const</span>
+              <span class="syn-mw">admin</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'../middleware/admin'</span
+              >);
+
+              <span class="syn-cm">// BOTH middlewares run, in order:</span>
+              <span class="syn-cm"
+                >// 1. auth → checks if token exists and is valid</span
+              >
+              <span class="syn-cm"
+                >// 2. admin → checks if user.role === 'admin'</span
+              >
+              <span class="syn-req">router</span>.<span class="syn-fn">get</span
+              >(<span class="syn-str">'/admin/dashboard'</span>,
+              <span class="syn-mw">auth</span>,
+              <span class="syn-mw">admin</span>, (<span class="syn-req"
+                >req</span
+              >, <span class="syn-res">res</span>) => {
+              <span class="syn-res">res</span>.<span class="syn-fn">json</span
+              >({ <span class="syn-prop">message</span>:
+              <span class="syn-str">'Welcome to the admin dashboard'</span>,
+              <span class="syn-prop">stats</span>: {
+              <span class="syn-prop">totalUsers</span>:
+              <span class="syn-num">142</span>,
+              <span class="syn-prop">totalPosts</span>:
+              <span class="syn-num">891</span>,
+              <span class="syn-prop">activeToday</span>:
+              <span class="syn-num">37</span> } }); });
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Visual: Middleware Chain
+          </h2>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 0;
+              justify-content: center;
+              flex-wrap: wrap;
+              padding: 20px 0;
+            ">
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--info); color: var(--info)">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Request</span>
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(90deg, var(--info), var(--warning));
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--warning); color: var(--warning)">
+                <i class="fas fa-key"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">auth()</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Valid token?</span
+              >
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(
+                  90deg,
+                  var(--warning),
+                  var(--purple)
+                );
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--purple); color: var(--purple)">
+                <i class="fas fa-user-shield"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">admin()</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >role=admin?</span
+              >
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(
+                  90deg,
+                  var(--purple),
+                  var(--accent)
+                );
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--accent); color: var(--accent)">
+                <i class="fas fa-check-double"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Handler</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Send response</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 16px;
+              margin-top: 24px;
+            ">
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--danger)">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--danger);
+                  margin-bottom: 4px;
+                ">
+                Fail at auth()
+              </div>
+              <div style="font-size: 11px; color: var(--fg-muted)">
+                Returns
+                <code style="color: var(--danger)">401</code> immediately.
+                admin() never runs.
+              </div>
+            </div>
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--warning)">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 700;
+                  color: var(--warning);
+                  margin-bottom: 4px;
+                ">
+                Fail at admin()
+              </div>
+              <div style="font-size: 11px; color: var(--fg-muted)">
+                Returns <code style="color: var(--warning)">403</code>. Token
+                was valid, but wrong role.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Posts CRUD + Auth -->
+      <div class="page" id="page-posts" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(0, 229, 160, 0.12); color: var(--accent)">
+            <i class="fas fa-newspaper"></i> Level 6 — Exercise 9
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Posts CRUD + Auth
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Everything combined: public reads, authenticated creates, owner-only
+            edits and deletes.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Permission Matrix
+          </h2>
+          <div style="overflow-x: auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>Auth Required</th>
+                  <th>Owner Only</th>
+                  <th>Who Can Access</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="api-method method-post">POST</span> /posts
+                  </td>
+                  <td style="color: var(--accent)">Yes</td>
+                  <td style="color: var(--fg-muted)">—</td>
+                  <td>Any logged-in user</td>
+                </tr>
+                <tr>
+                  <td><span class="api-method method-get">GET</span> /posts</td>
+                  <td style="color: var(--fg-muted)">No</td>
+                  <td style="color: var(--fg-muted)">—</td>
+                  <td>Anyone (public)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="api-method method-get">GET</span> /posts/:id
+                  </td>
+                  <td style="color: var(--fg-muted)">No</td>
+                  <td style="color: var(--fg-muted)">—</td>
+                  <td>Anyone (public)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="api-method method-put">PUT</span> /posts/:id
+                  </td>
+                  <td style="color: var(--accent)">Yes</td>
+                  <td style="color: var(--warning)">Yes</td>
+                  <td>Only the author</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="api-method method-delete">DELETE</span>
+                    /posts/:id
+                  </td>
+                  <td style="color: var(--accent)">Yes</td>
+                  <td style="color: var(--warning)">Yes</td>
+                  <td>Only the author</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Post Model
+          </h2>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">models/Post.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">mongoose</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'mongoose'</span
+              >);
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">postSchema</span> =
+              <span class="syn-kw">new</span>
+              <span class="syn-obj">mongoose</span>.<span class="syn-obj"
+                >Schema</span
+              >({ <span class="syn-prop">title</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">body</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">author</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">mongoose</span>.<span class="syn-obj"
+                >Schema</span
+              >.<span class="syn-obj">Types</span>.<span class="syn-obj"
+                >ObjectId</span
+              >, <span class="syn-prop">ref</span>:
+              <span class="syn-str">'User'</span>,
+              <span class="syn-prop">required</span>:
+              <span class="syn-kw">true</span> },
+              <span class="syn-prop">image</span>: {
+              <span class="syn-prop">type</span>:
+              <span class="syn-obj">String</span>,
+              <span class="syn-prop">default</span>:
+              <span class="syn-kw">null</span> } }, {
+              <span class="syn-prop">timestamps</span>:
+              <span class="syn-kw">true</span> });
+
+              <span class="syn-kw">module</span>.<span class="syn-prop"
+                >exports</span
+              >
+              = <span class="syn-obj">mongoose</span>.<span class="syn-fn"
+                >model</span
+              >(<span class="syn-str">'Post'</span>,
+              <span class="syn-req">postSchema</span>);
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="tab-group">
+            <button
+              class="tab-btn active"
+              onclick="showPostsTab('create-post')">
+              POST /posts
+            </button>
+            <button class="tab-btn" onclick="showPostsTab('update-post')">
+              PUT /posts/:id
+            </button>
+            <button class="tab-btn" onclick="showPostsTab('delete-post')">
+              DELETE /posts/:id
+            </button>
+          </div>
+
+          <div
+            class="tab-panel active"
+            id="tab-create-post"
+            style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px">routes/posts.js — Create</span>
+              </div>
+              <div class="code-content">
+                <span class="syn-req">router</span>.<span class="syn-fn"
+                  >post</span
+                >(<span class="syn-str">'/'</span>,
+                <span class="syn-mw">auth</span>,
+                <span class="syn-kw">async</span> (<span class="syn-req"
+                  >req</span
+                >, <span class="syn-res">res</span>) => {
+                <span class="syn-kw">try</span> {
+                <span class="syn-kw">const</span>
+                <span class="syn-req">post</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">Post</span>.<span class="syn-fn"
+                  >create</span
+                >({ <span class="syn-prop">title</span>:
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >body</span
+                >.<span class="syn-prop">title</span>,
+                <span class="syn-prop">body</span>:
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >body</span
+                >.<span class="syn-prop">body</span>,
+                <span class="syn-prop">author</span>:
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >user</span
+                >.<span class="syn-prop">userId</span>
+                <span class="syn-cm">// From JWT token</span>
+                });
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">201</span>).<span class="syn-fn"
+                  >json</span
+                >(<span class="syn-req">post</span>); }
+                <span class="syn-kw">catch</span> (<span class="syn-req"
+                  >err</span
+                >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">500</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-req">err</span>.<span class="syn-prop"
+                  >message</span
+                >
+                }); } });
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-update-post" style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px"
+                  >routes/posts.js — Update (owner only)</span
+                >
+              </div>
+              <div class="code-content">
+                <span class="syn-req">router</span>.<span class="syn-fn"
+                  >put</span
+                >(<span class="syn-str">'/:id'</span>,
+                <span class="syn-mw">auth</span>,
+                <span class="syn-kw">async</span> (<span class="syn-req"
+                  >req</span
+                >, <span class="syn-res">res</span>) => {
+                <span class="syn-kw">try</span> {
+                <span class="syn-kw">const</span>
+                <span class="syn-req">post</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">Post</span>.<span class="syn-fn"
+                  >findById</span
+                >(<span class="syn-req">req</span>.<span class="syn-prop"
+                  >params</span
+                >.<span class="syn-prop">id</span>);
+
+                <span class="syn-cm">// Check ownership</span>
+                <span class="syn-kw">if</span> (<span class="syn-req">post</span
+                >.<span class="syn-prop">author</span>.<span class="syn-fn"
+                  >toString</span
+                >() !== <span class="syn-req">req</span>.<span class="syn-prop"
+                  >user</span
+                >.<span class="syn-prop">userId</span>) {
+                <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">403</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Not your post'</span> }); }
+
+                <span class="syn-obj">Object</span>.<span class="syn-fn"
+                  >assign</span
+                >(<span class="syn-req">post</span>,
+                <span class="syn-req">req</span>.<span class="syn-prop"
+                  >body</span
+                >); <span class="syn-kw">await</span>
+                <span class="syn-req">post</span>.<span class="syn-fn"
+                  >save</span
+                >(); <span class="syn-res">res</span>.<span class="syn-fn"
+                  >json</span
+                >(<span class="syn-req">post</span>); }
+                <span class="syn-kw">catch</span> (<span class="syn-req"
+                  >err</span
+                >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">500</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-req">err</span>.<span class="syn-prop"
+                  >message</span
+                >
+                }); } });
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-delete-post" style="padding-top: 24px">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f57"></div>
+                <div class="code-dot" style="background: #febc2e"></div>
+                <div class="code-dot" style="background: #28c840"></div>
+                <span style="margin-left: 8px"
+                  >routes/posts.js — Delete (owner only)</span
+                >
+              </div>
+              <div class="code-content">
+                <span class="syn-req">router</span>.<span class="syn-fn"
+                  >delete</span
+                >(<span class="syn-str">'/:id'</span>,
+                <span class="syn-mw">auth</span>,
+                <span class="syn-kw">async</span> (<span class="syn-req"
+                  >req</span
+                >, <span class="syn-res">res</span>) => {
+                <span class="syn-kw">try</span> {
+                <span class="syn-kw">const</span>
+                <span class="syn-req">post</span> =
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">Post</span>.<span class="syn-fn"
+                  >findById</span
+                >(<span class="syn-req">req</span>.<span class="syn-prop"
+                  >params</span
+                >.<span class="syn-prop">id</span>);
+
+                <span class="syn-kw">if</span> (!<span class="syn-req"
+                  >post</span
+                >) { <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">404</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Post not found'</span> }); }
+
+                <span class="syn-cm">// Check ownership</span>
+                <span class="syn-kw">if</span> (<span class="syn-req">post</span
+                >.<span class="syn-prop">author</span>.<span class="syn-fn"
+                  >toString</span
+                >() !== <span class="syn-req">req</span>.<span class="syn-prop"
+                  >user</span
+                >.<span class="syn-prop">userId</span>) {
+                <span class="syn-kw">return</span>
+                <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">403</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-str">'Not your post'</span> }); }
+
+                <span class="syn-kw">await</span>
+                <span class="syn-obj">Post</span>.<span class="syn-fn"
+                  >findByIdAndDelete</span
+                >(<span class="syn-req">req</span>.<span class="syn-prop"
+                  >params</span
+                >.<span class="syn-prop">id</span>);
+                <span class="syn-res">res</span>.<span class="syn-fn">json</span
+                >({ <span class="syn-prop">message</span>:
+                <span class="syn-str">'Post deleted'</span> }); }
+                <span class="syn-kw">catch</span> (<span class="syn-req"
+                  >err</span
+                >) { <span class="syn-res">res</span>.<span class="syn-fn"
+                  >status</span
+                >(<span class="syn-num">500</span>).<span class="syn-fn"
+                  >json</span
+                >({ <span class="syn-prop">error</span>:
+                <span class="syn-req">err</span>.<span class="syn-prop"
+                  >message</span
+                >
+                }); } });
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Pagination -->
+      <div class="page" id="page-pagination" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(77, 171, 247, 0.12); color: var(--info)">
+            <i class="fas fa-arrow-right-arrow-left"></i> Level 7 — Exercise 10
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Pagination
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Never send 10,000 posts at once. Use skip & limit to return one page
+            at a time.
+          </p>
+        </div>
+
+        <div class="section">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px"
+                >routes/posts.js — Paginated GET</span
+              >
+            </div>
+            <div class="code-content">
+              <span class="syn-req">router</span>.<span class="syn-fn">get</span
+              >(<span class="syn-str">'/'</span>,
+              <span class="syn-kw">async</span> (<span class="syn-req">req</span
+              >, <span class="syn-res">res</span>) => {
+              <span class="syn-kw">const</span>
+              <span class="syn-req">page</span> =
+              <span class="syn-obj">parseInt</span>(<span class="syn-req"
+                >req</span
+              >.<span class="syn-prop">query</span>.<span class="syn-prop"
+                >page</span
+              >) || <span class="syn-num">1</span>;
+              <span class="syn-kw">const</span>
+              <span class="syn-req">limit</span> =
+              <span class="syn-obj">parseInt</span>(<span class="syn-req"
+                >req</span
+              >.<span class="syn-prop">query</span>.<span class="syn-prop"
+                >limit</span
+              >) || <span class="syn-num">5</span>;
+              <span class="syn-kw">const</span>
+              <span class="syn-req">skip</span> = (<span class="syn-req"
+                >page</span
+              >
+              - <span class="syn-num">1</span>) *
+              <span class="syn-req">limit</span>;
+              <span class="syn-cm">// Page 2, limit 5 → skip 5</span>
+
+              <span class="syn-kw">const</span> [<span class="syn-req"
+                >posts</span
+              >, <span class="syn-req">total</span>] =
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">Promise</span>.<span class="syn-fn"
+                >all</span
+              >([ <span class="syn-obj">Post</span>.<span class="syn-fn"
+                >find</span
+              >().<span class="syn-fn">populate</span>(<span class="syn-str"
+                >'author'</span
+              >, <span class="syn-str">'name'</span>).<span class="syn-fn"
+                >sort</span
+              >({ <span class="syn-prop">createdAt</span>:
+              <span class="syn-num">-1</span> }).<span class="syn-fn">skip</span
+              >(<span class="syn-req">skip</span>).<span class="syn-fn"
+                >limit</span
+              >(<span class="syn-req">limit</span>),
+              <span class="syn-obj">Post</span>.<span class="syn-fn"
+                >countDocuments</span
+              >() ]);
+
+              <span class="syn-res">res</span>.<span class="syn-fn">json</span
+              >({ <span class="syn-prop">posts</span>,
+              <span class="syn-prop">page</span>,
+              <span class="syn-prop">limit</span>,
+              <span class="syn-prop">totalPages</span>:
+              <span class="syn-obj">Math</span>.<span class="syn-fn">ceil</span
+              >(<span class="syn-req">total</span> /
+              <span class="syn-req">limit</span>),
+              <span class="syn-prop">total</span>
+              }); });
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Interactive Pagination Demo
+          </h2>
+          <p
+            style="
+              color: var(--fg-muted);
+              font-size: 13px;
+              margin-bottom: 20px;
+            ">
+            Simulated: 23 posts, 5 per page. Click the pages to see how
+            skip/limit work.
+          </p>
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 16px;
+              margin-bottom: 16px;
+              flex-wrap: wrap;
+            ">
+            <span style="font-size: 12px; color: var(--fg-muted)">Page:</span>
+            <div id="paginationBtns" style="display: flex; gap: 6px"></div>
+            <span
+              style="font-size: 11px; color: var(--fg-muted); margin-left: auto"
+              id="paginationInfo"></span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Simulated Response</span>
+              <span style="margin-left: auto" id="paginationQuery"></span>
+            </div>
+            <div
+              class="code-content"
+              id="paginationResponse"
+              style="font-size: 12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Search -->
+      <div class="page" id="page-search" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(255, 179, 71, 0.12); color: var(--warning)">
+            <i class="fas fa-magnifying-glass"></i> Level 7 — Exercise 11
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Search
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Use MongoDB regex or text search to find posts by title keyword.
+          </p>
+        </div>
+
+        <div class="section">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">routes/posts.js — Search</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-cm"
+                >// Option 1: Regex search (simple, works for small
+                datasets)</span
+              >
+              <span class="syn-req">router</span>.<span class="syn-fn">get</span
+              >(<span class="syn-str">'/search'</span>,
+              <span class="syn-kw">async</span> (<span class="syn-req">req</span
+              >, <span class="syn-res">res</span>) => {
+              <span class="syn-kw">const</span>
+              <span class="syn-req">keyword</span> =
+              <span class="syn-req">req</span>.<span class="syn-prop"
+                >query</span
+              >.<span class="syn-prop">title</span>;
+
+              <span class="syn-kw">if</span> (!<span class="syn-req"
+                >keyword</span
+              >) { <span class="syn-kw">return</span>
+              <span class="syn-res">res</span>.<span class="syn-fn">status</span
+              >(<span class="syn-num">400</span>).<span class="syn-fn"
+                >json</span
+              >({ <span class="syn-prop">error</span>:
+              <span class="syn-str">'Provide a title keyword'</span> }); }
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">posts</span> =
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">Post</span>.<span class="syn-fn">find</span
+              >({ <span class="syn-prop">title</span>: {
+              <span class="syn-prop">$regex</span>:
+              <span class="syn-req">keyword</span>,
+              <span class="syn-prop">$options</span>:
+              <span class="syn-str">'i'</span> }
+              <span class="syn-cm">// 'i' = case-insensitive</span> }).<span
+                class="syn-fn"
+                >populate</span
+              >(<span class="syn-str">'author'</span>,
+              <span class="syn-str">'name'</span>);
+
+              <span class="syn-res">res</span>.<span class="syn-fn">json</span
+              >({ <span class="syn-prop">results</span>:
+              <span class="syn-req">posts</span>.<span class="syn-prop"
+                >length</span
+              >, <span class="syn-prop">posts</span> }); });
+
+              <span class="syn-cm"
+                >// Option 2: Text index (faster for large datasets)</span
+              >
+              <span class="syn-cm">// In your model or a separate file:</span>
+              <span class="syn-cm"
+                >// Post.schema.index({ title: 'text', body: 'text' });</span
+              >
+              <span class="syn-cm"
+                >// Then: Post.find({ $text: { $search: keyword } })</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Try the Search
+          </h2>
+          <div style="display: flex; gap: 12px; margin-bottom: 16px">
+            <input
+              type="text"
+              class="form-input"
+              id="searchInput"
+              placeholder="Search by title..."
+              style="max-width: 400px"
+              value="Node" />
+            <button class="btn-send" onclick="simulateSearch()">
+              <i class="fas fa-magnifying-glass"></i> Search
+            </button>
+          </div>
+          <div class="code-block">
+            <div class="code-header"><span>Results</span></div>
+            <div
+              class="code-content"
+              id="searchResults"
+              style="font-size: 12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Upload -->
+      <div class="page" id="page-upload" style="display: none">
+        <div class="level-header">
+          <div
+            class="level-tag"
+            style="background: rgba(177, 151, 252, 0.12); color: var(--purple)">
+            <i class="fas fa-cloud-arrow-up"></i> Level 7 — Exercise 12
+          </div>
+          <h1 style="font-size: 32px; font-weight: 900; letter-spacing: -0.5px">
+            Image Upload
+          </h1>
+          <p
+            style="
+              color: var(--fg-muted);
+              margin-top: 8px;
+              font-size: 14px;
+              max-width: 600px;
+            ">
+            Use multer to handle multipart/form-data uploads. Save the file and
+            store the filename in the database.
+          </p>
+        </div>
+
+        <div class="section">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f57"></div>
+              <div class="code-dot" style="background: #febc2e"></div>
+              <div class="code-dot" style="background: #28c840"></div>
+              <span style="margin-left: 8px">routes/upload.js</span>
+            </div>
+            <div class="code-content">
+              <span class="syn-kw">const</span>
+              <span class="syn-obj">multer</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'multer'</span
+              >); <span class="syn-kw">const</span>
+              <span class="syn-obj">path</span> =
+              <span class="syn-fn">require</span>(<span class="syn-str"
+                >'path'</span
+              >);
+
+              <span class="syn-cm">// Configure storage</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">storage</span> =
+              <span class="syn-obj">multer</span>.<span class="syn-fn"
+                >diskStorage</span
+              >({ <span class="syn-fn">destination</span>: (<span
+                class="syn-req"
+                >req</span
+              >, <span class="syn-req">file</span>,
+              <span class="syn-req">cb</span>) => {
+              <span class="syn-req">cb</span>(<span class="syn-kw">null</span>,
+              <span class="syn-str">'uploads/'</span>);
+              <span class="syn-cm">// Make sure this folder exists!</span>
+              },
+              <span class="syn-fn">filename</span>: (<span class="syn-req"
+                >req</span
+              >, <span class="syn-req">file</span>,
+              <span class="syn-req">cb</span>) => {
+              <span class="syn-cm"
+                >// Unique filename: timestamp + original extension</span
+              >
+              <span class="syn-req">cb</span>(<span class="syn-kw">null</span>,
+              <span class="syn-obj">Date</span>.<span class="syn-fn">now</span
+              >() + <span class="syn-obj">path</span>.<span class="syn-fn"
+                >extname</span
+              >(<span class="syn-req">file</span>.<span class="syn-prop"
+                >originalname</span
+              >)); } });
+
+              <span class="syn-cm">// File filter (images only)</span>
+              <span class="syn-kw">const</span>
+              <span class="syn-req">fileFilter</span> = (<span class="syn-req"
+                >req</span
+              >, <span class="syn-req">file</span>,
+              <span class="syn-req">cb</span>) => {
+              <span class="syn-kw">const</span>
+              <span class="syn-req">allowed</span> = [<span class="syn-str"
+                >'.jpg'</span
+              >, <span class="syn-str">'.jpeg'</span>,
+              <span class="syn-str">'.png'</span>,
+              <span class="syn-str">'.gif'</span>,
+              <span class="syn-str">'.webp'</span>];
+              <span class="syn-kw">const</span>
+              <span class="syn-req">ext</span> =
+              <span class="syn-obj">path</span>.<span class="syn-fn"
+                >extname</span
+              >(<span class="syn-req">file</span>.<span class="syn-prop"
+                >originalname</span
+              >).<span class="syn-fn">toLowerCase</span>();
+              <span class="syn-kw">if</span> (<span class="syn-req"
+                >allowed</span
+              >.<span class="syn-fn">includes</span>(<span class="syn-req"
+                >ext</span
+              >)) { <span class="syn-req">cb</span>(<span class="syn-kw"
+                >null</span
+              >, <span class="syn-kw">true</span>); }
+              <span class="syn-kw">else</span> {
+              <span class="syn-req">cb</span>(<span class="syn-kw">new</span>
+              <span class="syn-obj">Error</span>(<span class="syn-str"
+                >'Only images are allowed'</span
+              >), <span class="syn-kw">false</span>); } };
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">upload</span> =
+              <span class="syn-obj">multer</span>({
+              <span class="syn-req">storage</span>,
+              <span class="syn-req">fileFilter</span> });
+
+              <span class="syn-cm">// Use in route</span>
+              <span class="syn-req">router</span>.<span class="syn-fn"
+                >post</span
+              >(<span class="syn-str">'/'</span>,
+              <span class="syn-mw">auth</span>,
+              <span class="syn-req">upload</span>.<span class="syn-fn"
+                >single</span
+              >(<span class="syn-str">'image'</span>),
+              <span class="syn-kw">async</span> (<span class="syn-req">req</span
+              >, <span class="syn-res">res</span>) => {
+              <span class="syn-kw">if</span> (!<span class="syn-req">req</span
+              >.<span class="syn-prop">file</span>) {
+              <span class="syn-kw">return</span>
+              <span class="syn-res">res</span>.<span class="syn-fn">status</span
+              >(<span class="syn-num">400</span>).<span class="syn-fn"
+                >json</span
+              >({ <span class="syn-prop">error</span>:
+              <span class="syn-str">'No file uploaded'</span> }); }
+
+              <span class="syn-kw">const</span>
+              <span class="syn-req">post</span> =
+              <span class="syn-kw">await</span>
+              <span class="syn-obj">Post</span>.<span class="syn-fn"
+                >create</span
+              >({ <span class="syn-prop">title</span>:
+              <span class="syn-req">req</span>.<span class="syn-prop">body</span
+              >.<span class="syn-prop">title</span>,
+              <span class="syn-prop">body</span>:
+              <span class="syn-req">req</span>.<span class="syn-prop">body</span
+              >.<span class="syn-prop">body</span>,
+              <span class="syn-prop">author</span>:
+              <span class="syn-req">req</span>.<span class="syn-prop">user</span
+              >.<span class="syn-prop">userId</span>,
+              <span class="syn-prop">image</span>:
+              <span class="syn-req">req</span>.<span class="syn-prop">file</span
+              >.<span class="syn-prop">filename</span>
+              <span class="syn-cm">// Save filename in DB</span>
+              });
+
+              <span class="syn-res">res</span>.<span class="syn-fn">status</span
+              >(<span class="syn-num">201</span>).<span class="syn-fn"
+                >json</span
+              >(<span class="syn-req">post</span>); });
+
+              <span class="syn-cm">// Serve uploaded files statically</span>
+              <span class="syn-cm"
+                >// app.use('/uploads', express.static('uploads'));</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Upload Flow
+          </h2>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 0;
+              justify-content: center;
+              flex-wrap: wrap;
+              padding: 20px 0;
+            ">
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--purple); color: var(--purple)">
+                <i class="fas fa-file-image"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Client</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >FormData + file</span
+              >
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(
+                  90deg,
+                  var(--purple),
+                  var(--warning)
+                );
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--warning); color: var(--warning)">
+                <i class="fas fa-filter"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Multer</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Filter + rename</span
+              >
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(
+                  90deg,
+                  var(--warning),
+                  var(--accent)
+                );
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--accent); color: var(--accent)">
+                <i class="fas fa-folder-open"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">Disk</span>
+              <span style="font-size:10px;color:var(--fg-muted;"
+                >uploads/171234.jpg</span
+              >
+            </div>
+            <div
+              class="connector"
+              style="
+                background: linear-gradient(90deg, var(--accent), var(--info));
+              "></div>
+            <div class="flow-step">
+              <div
+                class="flow-icon"
+                style="border-color: var(--info); color: var(--info)">
+                <i class="fas fa-database"></i>
+              </div>
+              <span style="font-size: 11px; font-weight: 600">MongoDB</span>
+              <span style="font-size: 10px; color: var(--fg-muted)"
+                >Save filename</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px">
+            Key Points
+          </h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--danger)">
+              <div
+                style="
+                  font-weight: 700;
+                  font-size: 13px;
+                  margin-bottom: 6px;
+                  color: var(--danger);
+                ">
+                Never store files in the database
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                MongoDB has a 16MB document limit. Store files on disk (or S3)
+                and only save the filename/path in the database.
+              </div>
+            </div>
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--warning)">
+              <div
+                style="
+                  font-weight: 700;
+                  font-size: 13px;
+                  margin-bottom: 6px;
+                  color: var(--warning);
+                ">
+                Always rename files
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                Never trust the original filename. Use
+                <code>Date.now() + extname</code> or <code>uuid</code> to
+                prevent overwrites and path traversal attacks.
+              </div>
+            </div>
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--info)">
+              <div
+                style="
+                  font-weight: 700;
+                  font-size: 13px;
+                  margin-bottom: 6px;
+                  color: var(--info);
+                ">
+                Validate file type
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                Check the file extension (and ideally the MIME type). Never
+                accept .exe, .php, or other dangerous files.
+              </div>
+            </div>
+            <div
+              class="concept-card"
+              style="border-left: 3px solid var(--accent)">
+              <div
+                style="
+                  font-weight: 700;
+                  font-size: 13px;
+                  margin-bottom: 6px;
+                  color: var(--accent);
+                ">
+                Use <code>express.static</code> to serve
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: var(--fg-muted);
+                  line-height: 1.6;
+                ">
+                <code>app.use('/uploads', express.static('uploads'))</code>
+                makes files accessible at <code>/uploads/filename.jpg</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===== Navigation =====
+      const completedPages = new Set();
+      const allPages = [
+        'websocket',
+        'chat',
+        'crud',
+        'register',
+        'protected',
+        'roles',
+        'posts',
+        'pagination',
+        'search',
+        'upload',
+      ];
+
+      function showPage(pageId) {
+        // Hide all pages
+        document
+          .querySelectorAll('.page')
+          .forEach((p) => (p.style.display = 'none'));
+        // Show selected
+        const page = document.getElementById('page-' + pageId);
+        if (page) page.style.display = 'block';
+        // Update nav
+        document
+          .querySelectorAll('.nav-item')
+          .forEach((n) => n.classList.remove('active'));
+        const navItem = document.querySelector(
+          `.nav-item[data-page="${pageId}"]`,
+        );
+        if (navItem) navItem.classList.add('active');
+        // Mark as done
+        completedPages.add(pageId);
+        updateBadges();
+        updateProgress();
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+        // Scroll to top
+        window.scrollTo(0, 0);
+        // Init page-specific stuff
+        if (pageId === 'chat') initChat();
+        if (pageId === 'pagination') initPagination();
+        if (pageId === 'search') simulateSearch();
+        if (pageId === 'crud') showCrudEndpoint('get-all');
+      }
+
+      function updateBadges() {
+        document.querySelectorAll('.nav-item').forEach((n) => {
+          const page = n.dataset.page;
+          const badge = n.querySelector('.badge');
+          if (!badge) return;
+          if (completedPages.has(page)) {
+            badge.className = 'badge badge-done';
+            badge.textContent = 'DONE';
+          }
+        });
+      }
+
+      function updateProgress() {
+        const pct = Math.round((completedPages.size / allPages.length) * 100);
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('progressText').textContent =
+          pct + '% complete';
+      }
+
+      function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('open');
+      }
+
+      // ===== Toast =====
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        const icons = {
+          success: 'fa-check-circle',
+          error: 'fa-xmark-circle',
+          info: 'fa-info-circle',
+        };
+        const colors = {
+          success: 'var(--accent)',
+          error: 'var(--danger)',
+          info: 'var(--info)',
+        };
+        toast.innerHTML = `<i class="fas ${icons[type]}" style="color:${colors[type]}"></i> ${message}`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // ===== Chat Demo =====
+      let chatInited = false;
+      const botResponses = [
+        "That's interesting! Tell me more.",
+        'I see what you mean. Socket.IO makes this possible in real-time.',
+        'Great question! The server receives this via socket.on().',
+        'Exactly — and io.emit() broadcasts to everyone.',
+        'Did you know you can also use socket.broadcast.emit() to exclude the sender?',
+        "Try joining a room next — that's where Socket.IO really shines.",
+        'Remember: this message traveled through a persistent WebSocket connection.',
+        "If you refresh, Socket.IO auto-reconnects. Raw WebSockets don't do that.",
+        'You can send any JSON data — objects, arrays, nested structures.',
+        'This is the foundation of every real-time feature: chat, notifications, live updates.',
+      ];
+      let botIndex = 0;
+
+      function initChat() {
+        if (chatInited) return;
+        chatInited = true;
+        addSystemMsg('You connected to the chat server', 'connect');
+        setTimeout(
+          () =>
+            addChatMsg(
+              'Bot',
+              'Welcome! Send a message to see the real-time flow.',
+              'received',
+            ),
+          500,
+        );
+        setTimeout(
+          () => addChatMsg('Sarah', 'Hey everyone! Just joined.', 'received'),
+          1500,
+        );
+
+        document
+          .getElementById('chatInput')
+          .addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendChat();
+          });
+        document
+          .getElementById('chatSendBtn')
+          .addEventListener('click', sendChat);
+      }
+
+      function sendChat() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+
+        addChatMsg('You', text, 'sent');
+        logEvent('emit', 'chat message', { user: 'You', text });
+
+        // Simulate bot response
+        const delay = 800 + Math.random() * 1200;
+        setTimeout(() => {
+          const response = botResponses[botIndex % botResponses.length];
+          botIndex++;
+          addChatMsg('Bot', response, 'received');
+          logEvent('on', 'chat message', { user: 'Bot', text: response });
+        }, delay);
+      }
+
+      function addChatMsg(user, text, type) {
+        const container = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + type;
+        div.innerHTML = `<div class="msg-user">${user}</div>${text}`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function addSystemMsg(text, event) {
+        const container = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.style.cssText =
+          'text-align:center;font-size:11px;color:var(--fg-muted);padding:4px 0;';
+        div.innerHTML = `<i class="fas fa-circle" style="font-size:6px;vertical-align:middle;margin-right:6px;color:var(--accent);"></i>${text}`;
+        container.appendChild(div);
+        logEvent('on', event, { socketId: 'abc123' });
+      }
+
+      function logEvent(dir, event, data) {
+        const log = document.getElementById('eventLogContent');
+        const time = new Date().toLocaleTimeString();
+        const color = dir === 'emit' ? 'var(--info)' : 'var(--accent)';
+        log.innerHTML += `<span style="color:var(--fg-muted);">${time}</span> <span style="color:${color};font-weight:700;">${dir}</span> <span style="color:var(--warning);">'${event}'</span> ${JSON.stringify(data)}\n`;
+        const logContainer = document.getElementById('eventLog');
+        logContainer.scrollTop = logContainer.scrollHeight;
+      }
+
+      // ===== CRUD Playground =====
+      const mockStudents = [
+        {
+          _id: '507f1f77bcf86cd799439011',
+          name: 'Alice Johnson',
+          age: 22,
+          email: 'alice@school.com',
+          createdAt: '2024-01-15T10:00:00Z',
+        },
+        {
+          _id: '507f1f77bcf86cd799439012',
+          name: 'Bob Smith',
+          age: 24,
+          email: 'bob@school.com',
+          createdAt: '2024-01-16T14:30:00Z',
+        },
+        {
+          _id: '507f1f77bcf86cd799439013',
+          name: 'Carol Davis',
+          age: 21,
+          email: 'carol@school.com',
+          createdAt: '2024-01-17T09:15:00Z',
+        },
+      ];
+
+      const crudCodes = {
+        'get-all': {
+          file: 'routes/students.js',
+          code: `<span class="syn-cm">// GET /students — List all</span>
+<span class="syn-req">router</span>.<span class="syn-fn">get</span>(<span class="syn-str">'/'</span>, <span class="syn-kw">async</span> (<span class="syn-req">req</span>, <span class="syn-res">res</span>) => {
+  <span class="syn-kw">const</span> <span class="syn-req">students</span> = <span class="syn-kw">await</span> <span class="syn-obj">Student</span>.<span class="syn-fn">find</span>().<span class="syn-fn">sort</span>({ <span class="syn-prop">createdAt</span>: <span class="syn-num">-1</span> });
+  <span class="syn-res">res</span>.<span class="syn-fn">json</span>(<span class="syn-req">students</span>);
+});`,
+          response: JSON.stringify(mockStudents, null, 2),
+          status: 200,
+        },
+        'get-one': {
+          file: 'routes/students.js',
+          code: `<span class="syn-cm">// GET /students/:id — Get one student</span>
+<span class="syn-req">router</span>.<span class="syn-fn">get</span>(<span class="syn-str">'/:id'</span>, <span class="syn-kw">async</span> (<span class="syn-req">req</span>, <span class="syn-res">res</span>) => {
+  <span class="syn-kw">const</span> <span class="syn-req">student</span> = <span class="syn-kw">await</span> <span class="syn-obj">Student</span>.<span class="syn-fn">findById</span>(<span class="syn-req">req</span>.<span class="syn-prop">params</span>.<span class="syn-prop">id</span>);
+
+  <span class="syn-kw">if</span> (!<span class="syn-req">student</span>) {
+    <span class="syn-kw">return</span> <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">404</span>).<span class="syn-fn">json</span>({ <span class="syn-prop">error</span>: <span class="syn-str">'Student not found'</span> });
+  }
+
+  <span class="syn-res">res</span>.<span class="syn-fn">json</span>(<span class="syn-req">student</span>);
+});`,
+          response: JSON.stringify(mockStudents[0], null, 2),
+          status: 200,
+        },
+        create: {
+          file: 'routes/students.js',
+          code: `<span class="syn-cm">// POST /students — Create a new student</span>
+<span class="syn-req">router</span>.<span class="syn-fn">post</span>(<span class="syn-str">'/'</span>, <span class="syn-kw">async</span> (<span class="syn-req">req</span>, <span class="syn-res">res</span>) => {
+  <span class="syn-kw">try</span> {
+    <span class="syn-kw">const</span> <span class="syn-req">student</span> = <span class="syn-kw">await</span> <span class="syn-obj">Student</span>.<span class="syn-fn">create</span>({
+      <span class="syn-prop">name</span>:  <span class="syn-req">req</span>.<span class="syn-prop">body</span>.<span class="syn-prop">name</span>,
+      <span class="syn-prop">age</span>:   <span class="syn-req">req</span>.<span class="syn-prop">body</span>.<span class="syn-prop">age</span>,
+      <span class="syn-prop">email</span>: <span class="syn-req">req</span>.<span class="syn-prop">body</span>.<span class="syn-prop">email</span>
+    });
+    <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">201</span>).<span class="syn-fn">json</span>(<span class="syn-req">student</span>);
+  } <span class="syn-kw">catch</span> (<span class="syn-req">err</span>) {
+    <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">400</span>).<span class="syn-fn">json</span>({ <span class="syn-prop">error</span>: <span class="syn-req">err</span>.<span class="syn-prop">message</span> });
+  }
+});`,
+          request: JSON.stringify(
+            { name: 'David Lee', age: 23, email: 'david@school.com' },
+            null,
+            2,
+          ),
+          response: JSON.stringify(
+            {
+              _id: '507f1f77bcf86cd799439014',
+              name: 'David Lee',
+              age: 23,
+              email: 'david@school.com',
+              createdAt: new Date().toISOString(),
+            },
+            null,
+            2,
+          ),
+          status: 201,
+        },
+        update: {
+          file: 'routes/students.js',
+          code: `<span class="syn-cm">// PUT /students/:id — Update a student</span>
+<span class="syn-req">router</span>.<span class="syn-fn">put</span>(<span class="syn-str">'/:id'</span>, <span class="syn-kw">async</span> (<span class="syn-req">req</span>, <span class="syn-res">res</span>) => {
+  <span class="syn-kw">try</span> {
+    <span class="syn-kw">const</span> <span class="syn-req">student</span> = <span class="syn-kw">await</span> <span class="syn-obj">Student</span>.<span class="syn-fn">findByIdAndUpdate</span>(
+      <span class="syn-req">req</span>.<span class="syn-prop">params</span>.<span class="syn-prop">id</span>,
+      <span class="syn-req">req</span>.<span class="syn-prop">body</span>,
+      { <span class="syn-prop">new</span>: <span class="syn-kw">true</span>, <span class="syn-prop">runValidators</span>: <span class="syn-kw">true</span> }
+    );
+
+    <span class="syn-kw">if</span> (!<span class="syn-req">student</span>) {
+      <span class="syn-kw">return</span> <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">404</span>).<span class="syn-fn">json</span>({ <span class="syn-prop">error</span>: <span class="syn-str">'Student not found'</span> });
+    }
+
+    <span class="syn-res">res</span>.<span class="syn-fn">json</span>(<span class="syn-req">student</span>);
+  } <span class="syn-kw">catch</span> (<span class="syn-req">err</span>) {
+    <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">400</span>).<span class="syn-fn">json</span>({ <span class="syn-prop">error</span>: <span class="syn-req">err</span>.<span class="syn-prop">message</span> });
+  }
+});`,
+          request: JSON.stringify({ age: 25 }, null, 2),
+          response: JSON.stringify(
+            {
+              _id: '507f1f77bcf86cd799439011',
+              name: 'Alice Johnson',
+              age: 25,
+              email: 'alice@school.com',
+              createdAt: '2024-01-15T10:00:00Z',
+            },
+            null,
+            2,
+          ),
+          status: 200,
+        },
+        delete: {
+          file: 'routes/students.js',
+          code: `<span class="syn-cm">// DELETE /students/:id — Delete a student</span>
+<span class="syn-req">router</span>.<span class="syn-fn">delete</span>(<span class="syn-str">'/:id'</span>, <span class="syn-kw">async</span> (<span class="syn-req">req</span>, <span class="syn-res">res</span>) => {
+  <span class="syn-kw">const</span> <span class="syn-req">student</span> = <span class="syn-kw">await</span> <span class="syn-obj">Student</span>.<span class="syn-fn">findByIdAndDelete</span>(<span class="syn-req">req</span>.<span class="syn-prop">params</span>.<span class="syn-prop">id</span>);
+
+  <span class="syn-kw">if</span> (!<span class="syn-req">student</span>) {
+    <span class="syn-kw">return</span> <span class="syn-res">res</span>.<span class="syn-fn">status</span>(<span class="syn-num">404</span>).<span class="syn-fn">json</span>({ <span class="syn-prop">error</span>: <span class="syn-str">'Student not found'</span> });
+  }
+
+  <span class="syn-res">res</span>.<span class="syn-fn">json</span>({ <span class="syn-prop">message</span>: <span class="syn-str">'Student deleted'</span> });
+});`,
+          response: JSON.stringify({ message: 'Student deleted' }, null, 2),
+          status: 200,
+        },
+      };
+
+      function showCrudEndpoint(endpoint) {
+        const data = crudCodes[endpoint];
+        if (!data) return;
+
+        // Highlight active endpoint
+        document
+          .querySelectorAll('.api-endpoint')
+          .forEach((e) => e.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        let html = `<div class="code-block">
+      <div class="code-header">
+        <div class="code-dot" style="background:#ff5f57;"></div>
+        <div class="code-dot" style="background:#febc2e;"></div>
+        <div class="code-dot" style="background:#28c840;"></div>
+        <span style="margin-left:8px;">${data.file}</span>
+      </div>
+      <div class="code-content">${data.code}</div>
+    </div>`;
+
+        if (data.request) {
+          html += `<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--fg-muted);text-transform:uppercase;letter-spacing:1px;">
+        Request Body
+      </div>
+      <div class="code-block" style="margin-top:6px;">
+        <div class="req-res-block" style="color:var(--info);">${data.request}</div>
+      </div>`;
+        }
+
+        const statusColor =
+          data.status >= 400
+            ? 'var(--danger)'
+            : data.status >= 300
+              ? 'var(--warning)'
+              : 'var(--accent)';
+        html += `<div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--fg-muted);text-transform:uppercase;letter-spacing:1px;">
+      Response <span style="color:${statusColor};font-family:'JetBrains Mono',monospace;margin-left:8px;">${data.status}</span>
+    </div>
+    <div class="code-block" style="margin-top:6px;">
+      <div class="req-res-block" style="color:var(--accent);">${data.response}</div>
+    </div>`;
+
+        document.getElementById('crudPlayground').innerHTML = html;
+      }
+
+      // ===== Auth Demo =====
+      const mockUsers = {};
+
+      function simulateRegister() {
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+
+        if (!name || !email || !password) {
+          document.getElementById('regResult').innerHTML =
+            `<span style="color:var(--danger);">400 Bad Request</span>\n{ "error": "All fields are required" }`;
+          return;
+        }
+        if (mockUsers[email]) {
+          document.getElementById('regResult').innerHTML =
+            `<span style="color:var(--danger);">400 Bad Request</span>\n{ "error": "Email already in use" }`;
+          return;
+        }
+
+        // Simulate bcrypt hash
+        const hash = '$2a$10$' + btoa(email).substring(0, 22);
+        mockUsers[email] = { name, email, password, hash };
+
+        document.getElementById('regResult').innerHTML =
+          `<span style="color:var(--accent);">201 Created</span>\n{\n  "message": "User created",\n  "user": {\n    "id": "507f1f77bcf86cd799439020",\n    "name": "${name}",\n    "email": "${email}"\n  }\n}\n\n<span style="color:var(--fg-muted);">// Password stored as hash:\n// ${hash}</span>`;
+        showToast('User registered successfully', 'success');
+      }
+
+      function simulateLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        const user = mockUsers[email];
+        if (!user || user.password !== password) {
+          document.getElementById('loginResult').innerHTML =
+            `<span style="color:var(--danger);">400 Bad Request</span>\n{ "error": "Invalid credentials" }`;
+          return;
+        }
+
+        // Simulate JWT
+        const fakeToken =
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
+          btoa(
+            JSON.stringify({
+              userId: '507f1f77bcf86cd799439020',
+              role: 'user',
+            }),
+          ) +
+          '.SflKxwRJSMeKKF2QT4fw';
+
+        document.getElementById('loginResult').innerHTML =
+          `<span style="color:var(--accent);">200 OK</span>\n{\n  "token": "${fakeToken.substring(0, 40)}...",n  "user": {\n    "id": "507f1f77bcf86cd799439020",\n    "name": "${user.name}"\n  }\n}\n\n<span style="color:var(--fg-muted);">// Token contains:\n// { userId: "507f...", role: "user" }\n// Expires in 7 days</span>`;
+        showToast('Logged in! Token generated.', 'success');
+      }
+
+      function simulateProtected(withToken) {
+        if (withToken) {
+          document.getElementById('protectedWithToken').innerHTML =
+            `<span style="color:var(--accent);">200 OK</span>\n{\n  "_id": "507f1f77bcf86cd799439020",\n  "name": "Alice Johnson",\n  "email": "alice@example.com",\n  "role": "user",\n  "createdAt": "2024-01-15T10:00:00Z"\n}`;
+          showToast('Token valid — profile returned', 'success');
+        } else {
+          document.getElementById('protectedNoToken').innerHTML =
+            `<span style="color:var(--danger);">401 Unauthorized</span>\n{\n  "error": "No token provided"\n}`;
+          showToast('No token — access denied', 'error');
+        }
+      }
+
+      // ===== Auth Tabs =====
+      function showAuthTab(tabId) {
+        document
+          .querySelectorAll('#page-register .tab-panel')
+          .forEach((p) => p.classList.remove('active'));
+        document
+          .querySelectorAll('#page-register .tab-btn')
+          .forEach((b) => b.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+      }
+
+      // ===== Posts Tabs =====
+      function showPostsTab(tabId) {
+        document
+          .querySelectorAll('#page-posts .tab-panel')
+          .forEach((p) => p.classList.remove('active'));
+        document
+          .querySelectorAll('#page-posts .tab-btn')
+          .forEach((b) => b.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+      }
+
+      // ===== Pagination Demo =====
+      const mockPosts = [];
+      const postTitles = [
+        'Getting Started with Node.js',
+        'Express.js Middleware Explained',
+        'MongoDB CRUD Operations',
+        'Understanding JWT Authentication',
+        'Building a REST API',
+        'Socket.IO Real-Time Chat',
+        'Mongoose Schema Design',
+        'Error Handling Best Practices',
+        'Password Hashing with bcrypt',
+        'Role-Based Access Control',
+        'File Uploads with Multer',
+        'API Pagination Patterns',
+        'MongoDB Indexing for Performance',
+        'Environment Variables with dotenv',
+        'CORS Configuration Guide',
+        'Docker for Node.js Apps',
+        'Testing with Jest',
+        'Rate Limiting Your API',
+        'MongoDB Aggregation Pipeline',
+        'WebSocket vs HTTP Polling',
+        'Building a News Website',
+        'MVC Architecture in Express',
+        'Deploying to Render',
+      ];
+      postTitles.forEach((title, i) => {
+        mockPosts.push({
+          _id: '507f1f77bcf86cd79943' + String(i).padStart(2, '0'),
+          title,
+          author: {
+            _id: 'u1',
+            name: i % 3 === 0 ? 'Alice' : i % 3 === 1 ? 'Bob' : 'Carol',
+          },
+          createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+        });
+      });
+
+      function initPagination() {
+        const limit = 5;
+        const totalPages = Math.ceil(mockPosts.length / limit);
+        const btnsContainer = document.getElementById('paginationBtns');
+        btnsContainer.innerHTML = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const btn = document.createElement('button');
+          btn.textContent = i;
+          btn.style.cssText = `width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:${i === 1 ? 'var(--accent)' : 'var(--card)'};color:${i === 1 ? 'var(--bg)' : 'var(--fg-muted)'};font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;font-family:'Space Grotesk',sans-serif;`;
+          btn.onclick = () => showPagePag(i, limit, totalPages, btn);
+          btnsContainer.appendChild(btn);
+        }
+        showPagePag(1, limit, totalPages, btnsContainer.firstChild);
+      }
+
+      function showPagePag(page, limit, totalPages, activeBtn) {
+        const skip = (page - 1) * limit;
+        const pagePosts = mockPosts.slice(skip, skip + limit);
+
+        // Update button styles
+        document.querySelectorAll('#paginationBtns button').forEach((b) => {
+          b.style.background = 'var(--card)';
+          b.style.color = 'var(--fg-muted)';
+        });
+        if (activeBtn) {
+          activeBtn.style.background = 'var(--accent)';
+          activeBtn.style.color = 'var(--bg)';
+        }
+
+        document.getElementById('paginationQuery').textContent =
+          `skip=${skip} limit=${limit}`;
+        document.getElementById('paginationInfo').textContent =
+          `Page ${page} of ${totalPages} (${mockPosts.length} total)`;
+
+        const response = {
+          posts: pagePosts,
+          page,
+          limit,
+          totalPages,
+          total: mockPosts.length,
+        };
+        document.getElementById('paginationResponse').textContent =
+          JSON.stringify(response, null, 2);
+      }
+
+      // ===== Search Demo =====
+      function simulateSearch() {
+        const keyword =
+          document.getElementById('searchInput')?.value.trim() || 'Node';
+        const results = mockPosts.filter((p) =>
+          p.title.toLowerCase().includes(keyword.toLowerCase()),
+        );
+
+        let output = '';
+        if (results.length === 0) {
+          output = `// Query: { title: { $regex: "${keyword}", $options: "i" } }\n{ "results": 0, "posts": [] }`;
+        } else {
+          output = `// Query: { title: { $regex: "${keyword}", $options: "i" } }\n{\n  "results": ${results.length},\n  "posts": [`;
+          results.forEach((p, i) => {
+            output += `\n    {\n      "_id": "${p._id}",\n      "title": "${p.title}",\n      "author": { "name": "${p.author.name}" }\n    }${i < results.length - 1 ? ',' : ''}`;
+          });
+          output += `\n  ]\n}`;
+        }
+        document.getElementById('searchResults').textContent = output;
+      }
+
+      // ===== Floating Particles =====
+      function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 15; i++) {
+          const p = document.createElement('div');
+          p.className = 'particle';
+          p.style.left = Math.random() * 100 + '%';
+          p.style.animationDelay = Math.random() * 8 + 's';
+          p.style.animationDuration = 6 + Math.random() * 6 + 's';
+          container.appendChild(p);
+        }
+      }
+      createParticles();
+
+      // ===== Keyboard shortcut: 1-9 to navigate =====
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')
+          return;
+        const num = parseInt(e.key);
+        if (num >= 1 && num <= 9) {
+          showPage(allPages[num - 1]);
+        }
+        if (e.key === '0') showPage(allPages[9]);
+      });
+
+      // Initial page
+      showPage('websocket');
+    </script>
+  </body>
+</html>
